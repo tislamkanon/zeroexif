@@ -1,0 +1,396 @@
+/* ==========================================================================
+   script.js  |  plain JS port of the original React app (page + Dropzone + toasts)
+   Edit CONFIG first. Everything else works as is.
+   ========================================================================== */
+
+// ---- CONFIG: change these when you rebrand ------------------------------
+const CONFIG = {
+  brandName: "ZeroExif",                         // shown in the logo and in the ZIP file name
+  siteUrl: "https://zeroexif.com/",              // used by the share buttons and "copy link"
+  githubUrl: "https://github.com/tislamkanon", // source link in header and footer
+};
+
+// The cleaning engine is loaded only when needed (it is the largest file).
+const ENGINE_URL = "./engine/engine.js";
+
+// ---- Limits and accepted files (port of constants.ts) --------------------
+const MAX_FILE_COUNT = 10;
+const MAX_FILE_SIZE_MB = 100;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+// Cleaned files and the final ZIP can coexist in memory, so the whole queue is capped.
+const MAX_TOTAL_FILE_SIZE_MB = 500;
+const MAX_TOTAL_FILE_SIZE_BYTES = MAX_TOTAL_FILE_SIZE_MB * 1024 * 1024;
+
+const ACCEPTED_FILE_TYPES = {
+  "image/jpeg": [".jpeg", ".jpg"],
+  "image/png": [".png"],
+  "image/webp": [".webp"],
+  "image/gif": [".gif"],
+  "application/pdf": [".pdf"],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+  "video/mp4": [".mp4"],
+  "video/webm": [".webm"],
+  "video/quicktime": [".mov"],
+  "video/x-matroska": [".mkv"],
+  "audio/wav": [".wav"],
+  "audio/mpeg": [".mp3"],
+  "audio/flac": [".flac"],
+  "audio/aac": [".aac"],
+  "audio/mp4": [".m4a"],
+  "audio/x-m4a": [".m4a"],
+};
+const ACCEPTED_EXTENSIONS = [...new Set(Object.values(ACCEPTED_FILE_TYPES).flat())];
+
+const KIND_BY_EXTENSION = {
+  ".jpg": "jpeg", ".jpeg": "jpeg", ".png": "image", ".webp": "image", ".gif": "gif",
+  ".pdf": "pdf", ".docx": "docx",
+  ".mp4": "container", ".mov": "container", ".webm": "container", ".mkv": "container",
+  ".mp3": "container", ".wav": "container", ".flac": "container", ".aac": "container", ".m4a": "container",
+};
+// Browsers report unreliable MIME types for some formats (for example .mkv), so extension decides.
+function getKindForFilename(name) {
+  const dot = name.lastIndexOf(".");
+  return dot === -1 ? undefined : KIND_BY_EXTENSION[name.slice(dot).toLowerCase()];
+}
+const getFileExtensions = () => ACCEPTED_EXTENSIONS.join(", ");
+const totalSize = (files) => files.reduce((sum, f) => sum + f.size, 0);
+
+// ---- Tiny DOM helpers ----------------------------------------------------
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+
+// ---- Icons (Lucide, inlined) --------------------------------------------
+const svg = (cls, inner) =>
+  `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const ICONS = {
+  file: svg("file-icon", '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>'),
+  spinner: svg("status status-processing", '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>'),
+  done: svg("status status-done", '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+  failed: svg("status status-failed", '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>'),
+  x: svg("", '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+};
+
+// ---- Config applied to the page -----------------------------------------
+document.querySelectorAll("[data-brand-name]").forEach((el) => (el.textContent = CONFIG.brandName));
+document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+$("github-link").href = CONFIG.githubUrl;
+$("source-link").href = CONFIG.githubUrl;
+$("copy-value").textContent = CONFIG.siteUrl;
+
+// ==========================================================================
+// THEME (light / dark / system, same behavior as next-themes)
+// ==========================================================================
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+const storedTheme = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
+const isDark = () => root.classList.contains("dark");
+function applyTheme(theme) {
+  const dark = theme === "dark" || (theme !== "light" && darkQuery.matches);
+  root.classList.toggle("dark", dark);
+}
+$("theme-toggle").addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  try { localStorage.setItem("theme", next); } catch { /* storage blocked */ }
+  applyTheme(next);
+});
+darkQuery.addEventListener("change", () => {
+  const t = storedTheme();
+  if (t === null || t === "system") applyTheme("system");
+});
+
+// ==========================================================================
+// TOASTS (type: info | success | warning | error)
+// ==========================================================================
+function toast(type, title, description = "", duration = 5000) {
+  const el = document.createElement("div");
+  el.className = `toast toast-${type}`;
+  const t = document.createElement("div");
+  t.className = "type-fluid type-sonner-title";
+  t.textContent = title;
+  el.appendChild(t);
+  if (description) {
+    const d = document.createElement("div");
+    d.className = "type-fluid type-sonner-body";
+    d.textContent = description;
+    el.appendChild(d);
+  }
+  $("toaster").appendChild(el);
+  setTimeout(() => {
+    el.classList.add("toast-out");
+    setTimeout(() => el.remove(), 260);
+  }, duration);
+}
+
+const ERRORS = {
+  file_count: ["warning", "Too many files", `You can only queue up to ${MAX_FILE_COUNT} files.`],
+  unsupported_format: ["warning", "Unsupported file format", `Supported file types: ${getFileExtensions()}`],
+  file_too_large: ["warning", "File too large", `Each file can be up to ${MAX_FILE_SIZE_MB} MB.`],
+  batch_too_large: ["warning", "Batch too large", `Queued files can total up to ${MAX_TOTAL_FILE_SIZE_MB} MB. Remove a file or choose a smaller batch.`],
+  animated_image: ["warning", "Animated image not supported", "Animated PNG and WebP files are rejected because cleaning would flatten them to one frame."],
+  general: ["error", "Something went wrong", "An error occurred while processing your files."],
+  dropzone_error: ["error", "Could not queue files", "An error occurred while queuing your files."],
+};
+const showError = (key) => toast(...ERRORS[key]);
+
+// ==========================================================================
+// FILE QUEUE + DROPZONE
+// ==========================================================================
+const dropzone = $("dropzone");
+const fileInput = $("file-input");
+const fileList = $("file-list");
+const counter = $("dz-count");
+const cleanBtn = $("clean-btn");
+const clearBtn = $("clear-btn");
+const clearDialog = $("clear-dialog");
+const baseTitle = document.title;
+
+let files = [];        // { id, file, status: idle | processing | done | failed }
+let processing = false;
+
+fileInput.setAttribute("accept", ACCEPTED_EXTENSIONS.join(","));
+$("formats").textContent = ACCEPTED_EXTENSIONS.map((e) => e.replace(/^\./, "").toUpperCase()).join(" · ");
+
+function render() {
+  fileList.textContent = "";
+  for (const item of files) {
+    const li = document.createElement("li");
+    li.className = "file-item";
+
+    const icon = document.createElement("span");
+    icon.innerHTML = ICONS.file;
+
+    const name = document.createElement("span");
+    name.className = "file-name type-fluid type-body-sm w-500 muted";
+    name.textContent = item.file.name; // textContent: file names are never parsed as HTML
+
+    const status = document.createElement("span");
+    status.innerHTML = item.status === "processing" ? ICONS.spinner
+      : item.status === "done" ? ICONS.done
+      : item.status === "failed" ? ICONS.failed : "";
+
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "btn btn-ghost btn-icon file-remove";
+    rm.disabled = processing;
+    rm.setAttribute("aria-label", `Remove ${item.file.name}`);
+    rm.innerHTML = ICONS.x;
+    rm.addEventListener("click", (e) => {
+      e.stopPropagation(); // do not open the file picker
+      files = files.filter((f) => f.id !== item.id);
+      render();
+    });
+
+    li.append(icon, name, status, rm);
+    fileList.appendChild(li);
+  }
+
+  const mb = totalSize(files.map((f) => f.file)) / (1024 * 1024);
+  counter.textContent = `${files.length}/${MAX_FILE_COUNT} files · ${mb.toFixed(1)}/${MAX_TOTAL_FILE_SIZE_MB} MB`;
+
+  dropzone.classList.toggle("is-busy", processing);
+  dropzone.setAttribute("aria-disabled", String(processing));
+  cleanBtn.disabled = files.length === 0 || processing;
+  clearBtn.disabled = files.length === 0 || processing;
+  $("clean-spinner").hidden = !processing;
+  document.title = processing ? "Cleaning metadata..." : baseTitle;
+}
+
+// Validates a batch, then queues it. Returns without queuing anything if any file is rejected.
+function handleFiles(fileListLike) {
+  try {
+    const incoming = [];
+    for (const file of Array.from(fileListLike)) {
+      if (!getKindForFilename(file.name)) return showError("unsupported_format");
+      if (file.size > MAX_FILE_SIZE_BYTES) return showError("file_too_large");
+      incoming.push(file);
+    }
+    if (incoming.length === 0) return;
+
+    if (files.length + incoming.length > MAX_FILE_COUNT) return showError("file_count");
+    if (totalSize([...files.map((f) => f.file), ...incoming]) > MAX_TOTAL_FILE_SIZE_BYTES) return showError("batch_too_large");
+
+    for (const file of incoming) files.push({ id: crypto.randomUUID(), file, status: "idle" });
+    toast("success", incoming.length === 1 ? "1 File queued" : `${incoming.length} Files queued`, "", 1700);
+    render();
+    import(ENGINE_URL).catch(() => {}); // warm up the engine while the visitor reads the page
+  } catch (err) {
+    console.error(err);
+    showError("dropzone_error");
+  } finally {
+    fileInput.value = "";
+  }
+}
+
+const openPicker = () => { if (!processing) fileInput.click(); };
+dropzone.addEventListener("click", openPicker);
+dropzone.addEventListener("keydown", (e) => {
+  if (e.target !== dropzone) return;
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(); }
+});
+dropzone.addEventListener("dragover", (e) => {
+  if (processing) return;
+  e.preventDefault();
+  dropzone.classList.add("is-over");
+});
+dropzone.addEventListener("dragleave", () => { if (!processing) dropzone.classList.remove("is-over"); });
+dropzone.addEventListener("drop", (e) => {
+  if (processing) return;
+  e.preventDefault();
+  dropzone.classList.remove("is-over");
+  if (e.dataTransfer && e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener("change", () => { if (fileInput.files) handleFiles(fileInput.files); });
+
+// ---- Clear all dialog ----------------------------------------------------
+clearBtn.addEventListener("click", () => clearDialog.showModal());
+$("clear-cancel").addEventListener("click", () => clearDialog.close());
+$("clear-confirm").addEventListener("click", () => { files = []; clearDialog.close(); render(); });
+
+// ==========================================================================
+// CLEANING
+// ==========================================================================
+function cleanedName(name) {
+  const dot = name.lastIndexOf(".");
+  return dot <= 0 ? `${name}_cleaned` : `${name.slice(0, dot)}_cleaned${name.slice(dot)}`;
+}
+
+// A ZIP keeps one entry per name, so two inputs that clean to the same name need unique names.
+function uniqueName(name, used) {
+  if (!used.has(name)) { used.add(name); return name; }
+  const dot = name.lastIndexOf(".");
+  const base = dot <= 0 ? name : name.slice(0, dot);
+  const ext = dot <= 0 ? "" : name.slice(dot);
+  let n = 2;
+  while (used.has(`${base}-${n}${ext}`)) n++;
+  const next = `${base}-${n}${ext}`;
+  used.add(next);
+  return next;
+}
+
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+async function runCleaner(engine, file) {
+  switch (getKindForFilename(file.name)) {
+    case "jpeg": return { file: await engine.stripJpegMetadata(file) };
+    case "image": {
+      const status = await engine.inspectRasterAnimation(file);
+      if (status === "animated") return { animated: true };
+      return { file: await engine.stripImageMetadata(file, status) };
+    }
+    case "gif": return { file: await engine.stripGifMetadata(file) };
+    case "pdf": return { file: await engine.stripPdfMetadata(file) };
+    case "docx": return { file: await engine.stripDocxMetadata(file) };
+    case "container": return { file: await engine.stripContainerMetadata(file) };
+    default: return { unsupported: true };
+  }
+}
+
+async function removeMetadata() {
+  processing = true;
+  files.forEach((f) => (f.status = "idle"));
+  render();
+  await new Promise((r) => setTimeout(r, 1000)); // lets the spinner show, same as the original
+
+  try {
+    const engine = await import(ENGINE_URL);
+    const cleaned = [];
+    const usedNames = new Set();
+    let failed = 0;
+    let animated = 0;
+    let animatedWarned = false;
+
+    for (const item of files) {
+      item.status = "processing";
+      render();
+
+      let result;
+      try {
+        result = await runCleaner(engine, item.file);
+      } catch (err) {
+        console.error(err);
+        result = { file: null };
+      }
+
+      if (result.animated) {
+        if (!animatedWarned) { showError("animated_image"); animatedWarned = true; }
+        item.status = "failed"; failed++; animated++;
+      } else if (result.unsupported) {
+        showError("unsupported_format");
+        item.status = "failed"; failed++;
+      } else if (result.file) {
+        const name = uniqueName(cleanedName(item.file.name), usedNames);
+        cleaned.push(new File([result.file], name, { type: result.file.type }));
+        item.status = "done";
+      } else {
+        item.status = "failed"; failed++;
+      }
+      render();
+    }
+
+    if (cleaned.length === 1) {
+      download(cleaned[0], cleaned[0].name);
+    } else if (cleaned.length > 1) {
+      const zip = new engine.JSZip();
+      cleaned.forEach((f) => zip.file(f.name, f));
+      download(await zip.generateAsync({ type: "blob" }), `${CONFIG.brandName}_cleaned.zip`);
+    }
+
+    if (failed === 0 && cleaned.length > 0) {
+      toast("success", "Download ready");
+    } else if (cleaned.length > 0) {
+      toast("warning", `Download ready. ${failed} file${failed > 1 ? "s" : ""} failed to process`);
+    } else if (animated !== failed) {
+      showError("general");
+    }
+  } catch (err) {
+    console.error("Error during metadata removal:", err);
+    showError("general");
+  } finally {
+    processing = false;
+    render();
+  }
+}
+cleanBtn.addEventListener("click", removeMetadata);
+
+// ==========================================================================
+// SHARE, BOOKMARK, SCROLL TO TOP
+// ==========================================================================
+const SHARE_LINKS = {
+  facebook: (u) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}`,
+  twitter: (u) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(u)}`,
+  reddit: (u) => `https://www.reddit.com/submit?url=${encodeURIComponent(u)}`,
+  linkedin: (u) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(u)}`,
+};
+document.querySelectorAll("[data-share]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    window.open(SHARE_LINKS[btn.dataset.share](CONFIG.siteUrl), "_blank", "noopener,noreferrer");
+  });
+});
+
+$("copy-link").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(CONFIG.siteUrl);
+  } catch (err) {
+    console.error(err);
+    return;
+  }
+  $("icon-copy").hidden = true;
+  $("icon-check").hidden = false;
+  setTimeout(() => { $("icon-copy").hidden = false; $("icon-check").hidden = true; }, 1500);
+});
+
+$("bookmark-btn").addEventListener("click", () => {
+  toast("info", "Bookmark this page", `Press Ctrl+D (or Cmd+D on Mac) to bookmark ${CONFIG.brandName}.`, 5000);
+});
+
+$("to-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+render();
