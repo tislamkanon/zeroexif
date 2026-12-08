@@ -1,23 +1,36 @@
 /* ==========================================================================
-   styles.css  |  plain CSS port of the original Tailwind design
-   Sections: 1 Tokens  2 Reset  3 Type scale  4 Layout  5 Components  6 Toasts
+   styles.css  |  single stylesheet, split into numbered sections
+
+   TABLE OF CONTENTS (search for the number to jump)
+   1. TOKENS      1.1 Colors + theme   1.2 Layout   1.3 Spacing   1.4 Typography
+   2. BASE        2.1 Reset   2.2 Utilities   2.3 Type scale   2.4 Animations
+   3. LAYOUT      3.1 Page   3.2 Header   3.3 Footer   3.4 Side nav
+   4. COMPONENTS  4.1 Button   4.2 Tooltip   4.3 Theme toggle   4.4 Dropzone
+                  4.5 File list   4.6 Share   4.7 Dialog   4.8 Toast
+
+   Rules: tokens hold variables only. Each component only styles itself.
    ========================================================================== */
 
-/* 1. TOKENS ----------------------------------------------------------- */
+
+/* ##########################################################################
+   1. TOKENS
+   ########################################################################## */
+
+/* =========================================================================
+   1.1  color tokens + theme
+
+   How the theme works:
+   - Light colors are the default.
+   - If the browser prefers dark and the user has not forced light, the dark
+     colors apply automatically.
+   - The toggle sets <html data-theme="light|dark"> to force a theme.
+   The dark palette appears twice (media query + data-theme="dark").
+   Keep both blocks identical when you edit a color.
+   ========================================================================= */
+
+/* Light palette (default) */
 :root {
   color-scheme: light;
-
-  /* Fluid scaling range shared by the type and spacing systems */
-  --fluid-screen-min: 42.8;
-  --fluid-screen-max: 128;
-  --fluid-vp-min: 450px;
-  --fluid-vp-max: 1680px;
-  --fluid-vp-range: calc(var(--fluid-vp-max) - var(--fluid-vp-min));
-
-  --radius: 0.625rem;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --corner-radius: 4px;
 
   --background: #FFFBF2;
   --foreground: #111111;
@@ -31,9 +44,15 @@
   --border: #e5e5e5;
   --input: #e5e5e5;
   --ring: #a1a1a1;
-
   --accent-primary: #0973dc;
   --accent-secondary: #f0f8ff;
+
+  /* Component colors that differ per theme */
+  --ghost-hover-bg: var(--accent);
+  --destructive-bg: var(--destructive);
+  --destructive-bg-hover: color-mix(in oklab, var(--destructive) 90%, transparent);
+
+  /* Same in both themes */
   --green: #00c950;
   --red: #fb2c36;
 
@@ -44,70 +63,13 @@
   --toast-success: #86efac;
   --toast-warning: #fcd34d;
   --toast-error: #fca5a5;
-
-  /* Page width: grows from 860px to 1080px with the viewport */
-  --max-content-min: 860;
-  --max-content-max: 1080;
-  --max-content-delta: calc(var(--max-content-max) - var(--max-content-min));
-  --max-content-width: clamp(
-    calc(var(--max-content-min) * 1px),
-    calc(
-      (var(--max-content-min) * 1px) +
-        (
-          (var(--max-content-delta) * 1px) *
-            ((100vw - (var(--fluid-screen-min) * 1rem)) / ((var(--fluid-screen-max) - var(--fluid-screen-min)) * 1rem))
-        )
-    ),
-    calc(var(--max-content-max) * 1px)
-  );
-  --share-width: 13rem;
-
-  --space-xs: 2px;
-  --space-sm: 4px;
-  --space-md: 8px;
-  --space-lg: 16px;
-  --space-xl: 24px;
-  --space-2xl: 32px;
-  --space-3xl: 48px;
-  --space-4xl: 96px;
-
-  /* Fluid spacing: --fluid-<small>-<large> interpolates between two space tokens */
-  --fluid-xs-sm: clamp(var(--space-xs), calc(var(--space-xs) + (var(--space-sm) - var(--space-xs)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-sm));
-  --fluid-xs-md: clamp(var(--space-xs), calc(var(--space-xs) + (var(--space-md) - var(--space-xs)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-md));
-  --fluid-xs-lg: clamp(var(--space-xs), calc(var(--space-xs) + (var(--space-lg) - var(--space-xs)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-lg));
-  --fluid-xs-xl: clamp(var(--space-xs), calc(var(--space-xs) + (var(--space-xl) - var(--space-xs)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-xl));
-  --fluid-xs-2xl: clamp(var(--space-xs), calc(var(--space-xs) + (var(--space-2xl) - var(--space-xs)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-2xl));
-  --fluid-xs-3xl: clamp(var(--space-xs), calc(var(--space-xs) + (var(--space-3xl) - var(--space-xs)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-3xl));
-  --fluid-xs-4xl: clamp(var(--space-xs), calc(var(--space-xs) + (var(--space-4xl) - var(--space-xs)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-4xl));
-  --fluid-sm-md: clamp(var(--space-sm), calc(var(--space-sm) + (var(--space-md) - var(--space-sm)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-md));
-  --fluid-sm-lg: clamp(var(--space-sm), calc(var(--space-sm) + (var(--space-lg) - var(--space-sm)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-lg));
-  --fluid-sm-xl: clamp(var(--space-sm), calc(var(--space-sm) + (var(--space-xl) - var(--space-sm)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-xl));
-  --fluid-sm-2xl: clamp(var(--space-sm), calc(var(--space-sm) + (var(--space-2xl) - var(--space-sm)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-2xl));
-  --fluid-sm-3xl: clamp(var(--space-sm), calc(var(--space-sm) + (var(--space-3xl) - var(--space-sm)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-3xl));
-  --fluid-sm-4xl: clamp(var(--space-sm), calc(var(--space-sm) + (var(--space-4xl) - var(--space-sm)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-4xl));
-  --fluid-md-lg: clamp(var(--space-md), calc(var(--space-md) + (var(--space-lg) - var(--space-md)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-lg));
-  --fluid-md-xl: clamp(var(--space-md), calc(var(--space-md) + (var(--space-xl) - var(--space-md)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-xl));
-  --fluid-md-2xl: clamp(var(--space-md), calc(var(--space-md) + (var(--space-2xl) - var(--space-md)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-2xl));
-  --fluid-md-3xl: clamp(var(--space-md), calc(var(--space-md) + (var(--space-3xl) - var(--space-md)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-3xl));
-  --fluid-md-4xl: clamp(var(--space-md), calc(var(--space-md) + (var(--space-4xl) - var(--space-md)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-4xl));
-  --fluid-lg-xl: clamp(var(--space-lg), calc(var(--space-lg) + (var(--space-xl) - var(--space-lg)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-xl));
-  --fluid-lg-2xl: clamp(var(--space-lg), calc(var(--space-lg) + (var(--space-2xl) - var(--space-lg)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-2xl));
-  --fluid-lg-3xl: clamp(var(--space-lg), calc(var(--space-lg) + (var(--space-3xl) - var(--space-lg)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-3xl));
-  --fluid-lg-4xl: clamp(var(--space-lg), calc(var(--space-lg) + (var(--space-4xl) - var(--space-lg)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-4xl));
-  --fluid-xl-2xl: clamp(var(--space-xl), calc(var(--space-xl) + (var(--space-2xl) - var(--space-xl)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-2xl));
-  --fluid-xl-3xl: clamp(var(--space-xl), calc(var(--space-xl) + (var(--space-3xl) - var(--space-xl)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-3xl));
-  --fluid-xl-4xl: clamp(var(--space-xl), calc(var(--space-xl) + (var(--space-4xl) - var(--space-xl)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-4xl));
-  --fluid-2xl-3xl: clamp(var(--space-2xl), calc(var(--space-2xl) + (var(--space-3xl) - var(--space-2xl)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-3xl));
-  --fluid-2xl-4xl: clamp(var(--space-2xl), calc(var(--space-2xl) + (var(--space-4xl) - var(--space-2xl)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-4xl));
-  --fluid-3xl-4xl: clamp(var(--space-3xl), calc(var(--space-3xl) + (var(--space-4xl) - var(--space-3xl)) * ((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range))), var(--space-4xl));
-
-  /* Font: the original uses Avenir Next (commercial, not included).
-     This stack uses Avenir Next / Avenir where installed, then Nunito Sans. */
-  --font-avenir: "Avenir Next", "Avenir", "Nunito Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-.dark {
-  color-scheme: dark;
+/* Dark palette: browser prefers dark and no manual light choice */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
   --background: #000000;
   --foreground: #fafafa;
   --primary: #e5e5e5;
@@ -122,17 +84,282 @@
   --ring: #737373;
   --accent-primary: #5896f3;
   --accent-secondary: #000d1f;
+  --ghost-hover-bg: color-mix(in oklab, var(--accent) 50%, transparent);
+  --destructive-bg: color-mix(in oklab, var(--destructive) 60%, transparent);
+  --destructive-bg-hover: color-mix(in oklab, var(--destructive) 60%, transparent);
+  }
 }
 
-/* 2. RESET ------------------------------------------------------------ */
-*, *::before, *::after {
+/* Dark palette: manual dark choice */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #000000;
+  --foreground: #fafafa;
+  --primary: #e5e5e5;
+  --primary-foreground: #171717;
+  --muted: #262626;
+  --muted-foreground: #a1a1a1;
+  --accent: #262626;
+  --accent-foreground: #fafafa;
+  --destructive: #ff6467;
+  --border: #ffffff1a;
+  --input: #ffffff26;
+  --ring: #737373;
+  --accent-primary: #5896f3;
+  --accent-secondary: #000d1f;
+  --ghost-hover-bg: color-mix(in oklab, var(--accent) 50%, transparent);
+  --destructive-bg: color-mix(in oklab, var(--destructive) 60%, transparent);
+  --destructive-bg-hover: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+
+/* =========================================================================
+   1.2  radii, page width, share column width
+   ========================================================================== */
+
+:root {
+  /* Radii */
+  --radius: 0.625rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --corner-radius: 4px;
+
+  /* Screen range (in rem) used by the fluid type and page width */
+  --fluid-screen-min: 42.8;
+  --fluid-screen-max: 128;
+
+  /* Page width: grows from 860px to 1080px with the viewport */
+  --max-content-min: 860;
+  --max-content-max: 1080;
+  --max-content-delta: calc(var(--max-content-max) - var(--max-content-min));
+  --max-content-width: clamp(
+    calc(var(--max-content-min) * 1px),
+    calc(
+      (var(--max-content-min) * 1px) +
+      (
+        (var(--max-content-delta) * 1px) *
+        (
+          (100vw - (var(--fluid-screen-min) * 1rem)) /
+          ((var(--fluid-screen-max) - var(--fluid-screen-min)) * 1rem)
+        )
+      )
+    ),
+    calc(var(--max-content-max) * 1px)
+  );
+
+  /* Label column width in the share section */
+  --share-width: 13rem;
+}
+
+/* =========================================================================
+   1.3  spacing scale + fluid spacing
+   --fluid-<small>-<large> grows from the small token to the large token
+   as the viewport goes from --fluid-vp-min to --fluid-vp-max.
+   ========================================================================== */
+
+:root {
+  /* Static scale */
+  --space-xs: 2px;
+  --space-sm: 4px;
+  --space-md: 8px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --space-4xl: 96px;
+
+  /* Viewport range the fluid values interpolate across */
+  --fluid-vp-min: 450px;
+  --fluid-vp-max: 1680px;
+  --fluid-vp-range: calc(var(--fluid-vp-max) - var(--fluid-vp-min));
+  --fluid-progress: calc((100vw - var(--fluid-vp-min)) / var(--fluid-vp-range));
+
+  /* Fluid scale */
+  --fluid-xs-sm: clamp(
+    var(--space-xs),
+    calc(var(--space-xs) + (var(--space-sm) - var(--space-xs)) * var(--fluid-progress)),
+    var(--space-sm)
+  );
+  --fluid-xs-md: clamp(
+    var(--space-xs),
+    calc(var(--space-xs) + (var(--space-md) - var(--space-xs)) * var(--fluid-progress)),
+    var(--space-md)
+  );
+  --fluid-xs-lg: clamp(
+    var(--space-xs),
+    calc(var(--space-xs) + (var(--space-lg) - var(--space-xs)) * var(--fluid-progress)),
+    var(--space-lg)
+  );
+  --fluid-xs-xl: clamp(
+    var(--space-xs),
+    calc(var(--space-xs) + (var(--space-xl) - var(--space-xs)) * var(--fluid-progress)),
+    var(--space-xl)
+  );
+  --fluid-xs-2xl: clamp(
+    var(--space-xs),
+    calc(var(--space-xs) + (var(--space-2xl) - var(--space-xs)) * var(--fluid-progress)),
+    var(--space-2xl)
+  );
+  --fluid-xs-3xl: clamp(
+    var(--space-xs),
+    calc(var(--space-xs) + (var(--space-3xl) - var(--space-xs)) * var(--fluid-progress)),
+    var(--space-3xl)
+  );
+  --fluid-xs-4xl: clamp(
+    var(--space-xs),
+    calc(var(--space-xs) + (var(--space-4xl) - var(--space-xs)) * var(--fluid-progress)),
+    var(--space-4xl)
+  );
+  --fluid-sm-md: clamp(
+    var(--space-sm),
+    calc(var(--space-sm) + (var(--space-md) - var(--space-sm)) * var(--fluid-progress)),
+    var(--space-md)
+  );
+  --fluid-sm-lg: clamp(
+    var(--space-sm),
+    calc(var(--space-sm) + (var(--space-lg) - var(--space-sm)) * var(--fluid-progress)),
+    var(--space-lg)
+  );
+  --fluid-sm-xl: clamp(
+    var(--space-sm),
+    calc(var(--space-sm) + (var(--space-xl) - var(--space-sm)) * var(--fluid-progress)),
+    var(--space-xl)
+  );
+  --fluid-sm-2xl: clamp(
+    var(--space-sm),
+    calc(var(--space-sm) + (var(--space-2xl) - var(--space-sm)) * var(--fluid-progress)),
+    var(--space-2xl)
+  );
+  --fluid-sm-3xl: clamp(
+    var(--space-sm),
+    calc(var(--space-sm) + (var(--space-3xl) - var(--space-sm)) * var(--fluid-progress)),
+    var(--space-3xl)
+  );
+  --fluid-sm-4xl: clamp(
+    var(--space-sm),
+    calc(var(--space-sm) + (var(--space-4xl) - var(--space-sm)) * var(--fluid-progress)),
+    var(--space-4xl)
+  );
+  --fluid-md-lg: clamp(
+    var(--space-md),
+    calc(var(--space-md) + (var(--space-lg) - var(--space-md)) * var(--fluid-progress)),
+    var(--space-lg)
+  );
+  --fluid-md-xl: clamp(
+    var(--space-md),
+    calc(var(--space-md) + (var(--space-xl) - var(--space-md)) * var(--fluid-progress)),
+    var(--space-xl)
+  );
+  --fluid-md-2xl: clamp(
+    var(--space-md),
+    calc(var(--space-md) + (var(--space-2xl) - var(--space-md)) * var(--fluid-progress)),
+    var(--space-2xl)
+  );
+  --fluid-md-3xl: clamp(
+    var(--space-md),
+    calc(var(--space-md) + (var(--space-3xl) - var(--space-md)) * var(--fluid-progress)),
+    var(--space-3xl)
+  );
+  --fluid-md-4xl: clamp(
+    var(--space-md),
+    calc(var(--space-md) + (var(--space-4xl) - var(--space-md)) * var(--fluid-progress)),
+    var(--space-4xl)
+  );
+  --fluid-lg-xl: clamp(
+    var(--space-lg),
+    calc(var(--space-lg) + (var(--space-xl) - var(--space-lg)) * var(--fluid-progress)),
+    var(--space-xl)
+  );
+  --fluid-lg-2xl: clamp(
+    var(--space-lg),
+    calc(var(--space-lg) + (var(--space-2xl) - var(--space-lg)) * var(--fluid-progress)),
+    var(--space-2xl)
+  );
+  --fluid-lg-3xl: clamp(
+    var(--space-lg),
+    calc(var(--space-lg) + (var(--space-3xl) - var(--space-lg)) * var(--fluid-progress)),
+    var(--space-3xl)
+  );
+  --fluid-lg-4xl: clamp(
+    var(--space-lg),
+    calc(var(--space-lg) + (var(--space-4xl) - var(--space-lg)) * var(--fluid-progress)),
+    var(--space-4xl)
+  );
+  --fluid-xl-2xl: clamp(
+    var(--space-xl),
+    calc(var(--space-xl) + (var(--space-2xl) - var(--space-xl)) * var(--fluid-progress)),
+    var(--space-2xl)
+  );
+  --fluid-xl-3xl: clamp(
+    var(--space-xl),
+    calc(var(--space-xl) + (var(--space-3xl) - var(--space-xl)) * var(--fluid-progress)),
+    var(--space-3xl)
+  );
+  --fluid-xl-4xl: clamp(
+    var(--space-xl),
+    calc(var(--space-xl) + (var(--space-4xl) - var(--space-xl)) * var(--fluid-progress)),
+    var(--space-4xl)
+  );
+  --fluid-2xl-3xl: clamp(
+    var(--space-2xl),
+    calc(var(--space-2xl) + (var(--space-3xl) - var(--space-2xl)) * var(--fluid-progress)),
+    var(--space-3xl)
+  );
+  --fluid-2xl-4xl: clamp(
+    var(--space-2xl),
+    calc(var(--space-2xl) + (var(--space-4xl) - var(--space-2xl)) * var(--fluid-progress)),
+    var(--space-4xl)
+  );
+  --fluid-3xl-4xl: clamp(
+    var(--space-3xl),
+    calc(var(--space-3xl) + (var(--space-4xl) - var(--space-3xl)) * var(--fluid-progress)),
+    var(--space-4xl)
+  );
+}
+
+/* =========================================================================
+   1.4  font stack
+
+   The original design uses Avenir Next (commercial, not included).
+   This stack uses Avenir Next / Avenir where installed, then Nunito Sans.
+   ========================================================================== */
+
+:root {
+  --font-avenir:
+    "Avenir Next",
+    "Avenir",
+    "Nunito Sans",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+
+/* ##########################################################################
+   2. BASE
+   ########################################################################## */
+
+/* =========================================================================
+   2.1  element resets and page defaults
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
   border: 0 solid var(--border);
   outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
 }
-html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; }
+
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+}
+
 body {
   min-height: 100vh;
   display: flex;
@@ -143,18 +370,69 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-ul { list-style: none; }
-a { color: inherit; text-decoration: inherit; }
-button, input { font: inherit; color: inherit; letter-spacing: inherit; background: transparent; }
-button { cursor: pointer; text-align: inherit; }
-button:disabled { cursor: default; }
-[hidden] { display: none !important; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
-.muted { color: var(--muted-foreground); }
-.pt-sm { padding-top: var(--space-sm); }
-.icon-20 { width: 1.25rem; height: 1.25rem; }
 
-/* 3. TYPE SCALE (fluid) ----------------------------------------------- */
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: transparent;
+}
+
+button {
+  cursor: pointer;
+  text-align: inherit;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* =========================================================================
+   2.2  small single-purpose helpers
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.muted {
+  color: var(--muted-foreground);
+}
+
+.pt-sm {
+  padding-top: var(--space-sm);
+}
+
+/* =========================================================================
+   2.3  fluid type scale
+
+   Put .type-fluid on an element, plus ONE .type-* class for the size.
+   Each .type-* only sets numbers (--min / --max in tenths of a rem).
+   ========================================================================== */
+
+/* Engine: turns --min / --max into a fluid font-size */
 .type-fluid {
   --f-min-rem: calc(var(--min) * 0.1rem);
   --f-max-rem: calc(var(--max) * 0.1rem);
@@ -170,262 +448,1017 @@ button:disabled { cursor: default; }
   line-height: var(--line-height, 1.2);
   letter-spacing: var(--tracking, 0);
 }
-.type-display { --min: 32; --max: 56; --weight: 600; --line-height: 1.05; --tracking: -0.02em; }
-.type-hero { --min: 12; --max: 26; --weight: 500; --line-height: 1.15; --tracking: -0.01em; }
-.type-h1 { --min: 28; --max: 44; --weight: 700; --line-height: 1.1; --tracking: -0.015em; }
-.type-h2 { --min: 22; --max: 32; --weight: 500; --line-height: 1.15; }
-.type-body-lg { --min: 18; --max: 22; --weight: 400; --line-height: 1.45; }
-.type-body { --min: 10; --max: 16; --weight: 400; --line-height: 1.5; }
-.type-body-sm { --min: 10; --max: 12; --weight: 400; --line-height: 1.5; }
-.type-label { --min: 10; --max: 14; --weight: 500; --line-height: 1.35; }
-.type-footer { --min: 10; --max: 12; --weight: 500; --line-height: 1.35; }
-.type-sidenav { --min: 8; --max: 10; --weight: 500; --line-height: 1.35; }
-.type-legal { --min: 6; --max: 8; --weight: 500; --line-height: 1.35; }
-.type-button { --min: 10; --max: 12; --weight: 500; --line-height: 1.15; --tracking: -0.005em; }
-.type-button-lg { --min: 12; --max: 14; --weight: 550; --line-height: 1.1; --tracking: -0.01em; }
-.type-sonner-title { --min: 10; --max: 12; --weight: 600; --line-height: 1.15; --tracking: -0.005em; }
-.type-sonner-body { --min: 8; --max: 10; --weight: 400; --line-height: 1.35; }
-.w-500 { --weight: 500; }
-.w-600 { --weight: 600; }
 
-/* 4. LAYOUT ----------------------------------------------------------- */
-.shell { display: flex; flex-direction: column; flex: 1 1 0%; align-items: center; }
+/* Sizes */
+.type-display {
+  --min: 32;
+  --max: 56;
+  --weight: 600;
+  --line-height: 1.05;
+  --tracking: -0.02em;
+}
+
+.type-hero {
+  --min: 12;
+  --max: 26;
+  --weight: 500;
+  --line-height: 1.15;
+  --tracking: -0.01em;
+}
+
+.type-h1 {
+  --min: 28;
+  --max: 44;
+  --weight: 700;
+  --line-height: 1.1;
+  --tracking: -0.015em;
+}
+
+.type-h2 {
+  --min: 22;
+  --max: 32;
+  --weight: 500;
+  --line-height: 1.15;
+}
+
+.type-body-lg {
+  --min: 18;
+  --max: 22;
+  --weight: 400;
+  --line-height: 1.45;
+}
+
+.type-body {
+  --min: 10;
+  --max: 16;
+  --weight: 400;
+  --line-height: 1.5;
+}
+
+.type-body-sm {
+  --min: 10;
+  --max: 12;
+  --weight: 400;
+  --line-height: 1.5;
+}
+
+.type-label {
+  --min: 10;
+  --max: 14;
+  --weight: 500;
+  --line-height: 1.35;
+}
+
+.type-footer {
+  --min: 10;
+  --max: 12;
+  --weight: 500;
+  --line-height: 1.35;
+}
+
+.type-sidenav {
+  --min: 8;
+  --max: 10;
+  --weight: 500;
+  --line-height: 1.35;
+}
+
+.type-legal {
+  --min: 6;
+  --max: 8;
+  --weight: 500;
+  --line-height: 1.35;
+}
+
+.type-button {
+  --min: 10;
+  --max: 12;
+  --weight: 500;
+  --line-height: 1.15;
+  --tracking: -0.005em;
+}
+
+.type-button-lg {
+  --min: 12;
+  --max: 14;
+  --weight: 550;
+  --line-height: 1.1;
+  --tracking: -0.01em;
+}
+
+.type-sonner-title {
+  --min: 10;
+  --max: 12;
+  --weight: 600;
+  --line-height: 1.15;
+  --tracking: -0.005em;
+}
+
+.type-sonner-body {
+  --min: 8;
+  --max: 10;
+  --weight: 400;
+  --line-height: 1.35;
+}
+
+/* Weight modifiers */
+.w-500 {
+  --weight: 500;
+}
+
+.w-600 {
+  --weight: 600;
+}
+
+/* =========================================================================
+   2.4  shared keyframes + reduced-motion
+   ========================================================================== */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ##########################################################################
+   3. LAYOUT
+   ########################################################################## */
+
+/* =========================================================================
+   3.1  page shell, container and home section
+   ========================================================================== */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  align-items: center;
+}
+
 .container {
   max-width: var(--max-content-width);
-  display: flex; flex-direction: column; flex: 1 1 0%;
-  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  width: 100%;
+  height: 100%;
   padding-inline: var(--space-xl);
 }
-main { flex: 1 1 0%; }
 
-/* Header / navbar */
-.site-header { position: relative; z-index: 50; }
-.nav {
-  height: 10rem;
-  display: flex; align-items: center; justify-content: space-between;
-  gap: var(--space-lg);
+main {
+  flex: 1 1 0%;
 }
-.brand { display: flex; align-items: center; gap: var(--fluid-sm-lg); }
-.brand-mark { height: 0.9em; width: auto; color: var(--foreground); }
-.brand-name { line-height: 1; }
-.nav-actions { display: flex; gap: var(--space-md); }
 
-/* Home */
 .home {
-  width: 100%; height: 100%;
-  display: flex; flex-direction: column; align-items: center;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: var(--fluid-xl-3xl);
   padding-block: var(--fluid-md-2xl);
 }
-.tool { width: 100%; display: flex; flex-direction: column; gap: var(--fluid-lg-xl); }
-.rule { height: 0.1875rem; width: 100%; background: var(--foreground); }
 
-/* Footer */
+.tool {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fluid-lg-xl);
+}
+
+.actions {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-md);
+}
+
+.rule {
+  height: 0.1875rem;
+  width: 100%;
+  background: var(--foreground);
+}
+
+/* =========================================================================
+   3.2  top navbar
+   ========================================================================== */
+
+.site-header {
+  position: relative;
+  z-index: 50;
+}
+
+.nav {
+  height: 10rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--fluid-sm-lg);
+}
+
+.brand-mark {
+  height: 0.9em;
+  width: auto;
+  color: var(--foreground);
+}
+
+.brand-name {
+  line-height: 1;
+}
+
+.nav-actions {
+  display: flex;
+  gap: var(--space-md);
+}
+
+/* =========================================================================
+   3.3  site footer
+   ========================================================================== */
+
 .site-footer {
-  display: flex; align-items: center;
-  padding-top: var(--space-2xl); padding-bottom: var(--space-lg);
+  display: flex;
+  align-items: center;
+  padding-top: var(--space-2xl);
+  padding-bottom: var(--space-lg);
 }
-.footer-inner { width: 100%; display: flex; flex-direction: column; gap: var(--space-lg); }
-.footer-link { text-decoration: underline; text-underline-offset: 4px; }
 
-/* Side nav (wide screens) and bottom nav (small screens) */
-.sidenav-d {
-  position: fixed; display: none; flex-direction: column; align-items: flex-start;
-  bottom: var(--space-3xl); margin-left: var(--max-content-width);
+.footer-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
 }
-.sidenav-d-inner { pointer-events: auto; width: fit-content; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-lg); }
-.sidenav-links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-md); }
-.sidenav-links a, .sidenav-m a { color: var(--muted-foreground); }
-.sidenav-links a:hover, .sidenav-m a:hover { color: var(--foreground); }
-.copyright { display: flex; gap: var(--space-sm); align-items: baseline; user-select: none; cursor: default; }
-.sidenav-m {
-  display: flex; flex-direction: column-reverse; gap: var(--space-lg);
-  align-items: flex-start; justify-content: space-between;
-  padding-bottom: var(--space-2xl);
+
+.footer-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.sidenav-m-links { display: flex; align-items: flex-start; gap: var(--space-lg); }
 
 @media (min-width: 40rem) {
-  .footer-inner { flex-direction: row; justify-content: space-between; align-items: flex-end; }
-  .sidenav-m { flex-direction: row; align-items: center; }
+  .footer-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
 }
+
 @media (min-width: 80rem) {
-  .site-footer { padding-block: var(--space-3xl); }
-  .sidenav-d { display: flex; }
-  .sidenav-m { display: none; }
+  .site-footer {
+    padding-block: var(--space-3xl);
+  }
 }
 
-/* 5. COMPONENTS ------------------------------------------------------- */
-/* Buttons (shadcn "Button" port) */
+/* =========================================================================
+   3.4  side nav (wide screens) + bottom nav (small screens)
+   ========================================================================== */
+
+/* Shared */
+.sidenav-links a,
+.sidenav-m a {
+  color: var(--muted-foreground);
+}
+
+.sidenav-links a:hover,
+.sidenav-m a:hover {
+  color: var(--foreground);
+}
+
+.copyright {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: baseline;
+  user-select: none;
+  cursor: default;
+}
+
+/* Wide screens: fixed column beside the page */
+.sidenav-d {
+  position: fixed;
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  bottom: var(--space-3xl);
+  margin-left: var(--max-content-width);
+}
+
+.sidenav-d-inner {
+  pointer-events: auto;
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.sidenav-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+/* Small screens: bar under the content */
+.sidenav-m {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-lg);
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: var(--space-2xl);
+}
+
+.sidenav-m-links {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 40rem) {
+  .sidenav-m {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+@media (min-width: 80rem) {
+  .sidenav-d {
+    display: flex;
+  }
+
+  .sidenav-m {
+    display: none;
+  }
+}
+
+
+/* ##########################################################################
+   4. COMPONENTS
+   ########################################################################## */
+
+/* =========================================================================
+   4.1  buttons (shadcn "Button" port)
+   Base: .btn   Variants: -default -link -ghost -outline-strong -destructive
+   -cancel -top   Sizes: -icon -icon-lg -lg -fluid-pad
+   ========================================================================== */
+
+/* Base */
 .btn {
-  display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 0.5rem;
-  height: 2.25rem; padding: 0.5rem 1rem;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0.5rem 1rem;
   border-radius: var(--corner-radius);
-  font-size: 0.875rem; font-weight: 500; white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  outline: none; cursor: pointer;
+  outline: none;
+  cursor: pointer;
 }
-.btn svg { width: 1rem; height: 1rem; pointer-events: none; }
-.btn:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
-.btn:disabled { pointer-events: none; opacity: 0.5; }
-.btn-default { background: var(--primary); color: var(--primary-foreground); }
-.btn-default:hover { background: color-mix(in oklab, var(--primary) 90%, transparent); }
-.btn-link { color: var(--primary); }
-.btn-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.btn-ghost:hover { background: var(--accent); color: var(--accent-foreground); }
-.dark .btn-ghost:hover { background: color-mix(in oklab, var(--accent) 50%, transparent); }
-.btn-icon { width: 2.25rem; padding: 0; }
-.btn-icon-lg { width: 2.5rem; height: 2.5rem; padding: 0; }
-.btn-fluid-pad { padding: var(--fluid-md-xl); }
-.btn-outline-strong { background: var(--background); color: var(--foreground); border: 2px solid var(--foreground); }
-.btn-outline-strong:hover { background: color-mix(in oklab, var(--muted) 50%, transparent); }
-.btn-lg { height: 2.5rem; padding: 0.5rem 1rem; }
-.btn-destructive { background: var(--destructive); color: #fff; border: 2px solid var(--foreground); }
-.btn-destructive:hover { background: color-mix(in oklab, var(--destructive) 90%, transparent); }
-.dark .btn-destructive { background: color-mix(in oklab, var(--destructive) 60%, transparent); }
-.btn-cancel { background: var(--background); color: var(--foreground); border: 2px solid var(--foreground); }
-.btn-cancel:hover { background: var(--muted); }
-.btn-top { border-radius: var(--corner-radius); border: 2px solid var(--foreground); background: var(--background); color: var(--foreground); }
-.btn-top:hover { background: color-mix(in oklab, var(--foreground) 10%, transparent); }
-.btn-top svg { width: 1.25rem; height: 1.25rem; }
-.spin { animation: spin 1s linear infinite; margin-right: 0.5rem; }
-@keyframes spin { to { transform: rotate(360deg); } }
 
-/* Tooltips (CSS only) */
-[data-tip] { position: relative; }
-[data-tip]::after, [data-tip]::before { position: absolute; opacity: 0; pointer-events: none; transition: opacity 0.12s; z-index: 60; }
+.btn svg {
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.btn:focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+.btn:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* Variants */
+.btn-default {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.btn-default:hover {
+  background: color-mix(in oklab, var(--primary) 90%, transparent);
+}
+
+.btn-link {
+  color: var(--primary);
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.btn-ghost:hover {
+  background: var(--ghost-hover-bg);
+  color: var(--accent-foreground);
+}
+
+.btn-outline-strong {
+  background: var(--background);
+  color: var(--foreground);
+  border: 2px solid var(--foreground);
+}
+
+.btn-outline-strong:hover {
+  background: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+
+.btn-destructive {
+  background: var(--destructive-bg);
+  color: #fff;
+  border: 2px solid var(--foreground);
+}
+
+.btn-destructive:hover {
+  background: var(--destructive-bg-hover);
+}
+
+.btn-cancel {
+  background: var(--background);
+  color: var(--foreground);
+  border: 2px solid var(--foreground);
+}
+
+.btn-cancel:hover {
+  background: var(--muted);
+}
+
+.btn-top {
+  border-radius: var(--corner-radius);
+  border: 2px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.btn-top:hover {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.btn-top svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Sizes */
+.btn-icon {
+  width: 2.25rem;
+  padding: 0;
+}
+
+.btn-icon-lg {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+}
+
+.btn-lg {
+  height: 2.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.btn-fluid-pad {
+  padding: var(--fluid-md-xl);
+}
+
+/* Loading spinner inside a button */
+.spin {
+  animation: spin 1s linear infinite;
+  margin-right: 0.5rem;
+}
+
+/* =========================================================================
+   4.2  CSS-only tooltip
+   Usage: add data-tip="Text" to any element.
+   ========================================================================== */
+
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]::after,
+[data-tip]::before {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+  z-index: 60;
+}
+
+/* Bubble */
 [data-tip]::after {
   content: attr(data-tip);
-  top: calc(100% + 8px); right: 0;
-  background: var(--foreground); color: var(--background);
-  padding: 0.375rem 0.75rem; border-radius: var(--radius-md);
-  font-size: 0.75rem; line-height: 1.33; font-weight: 400; white-space: nowrap;
+  top: calc(100% + 8px);
+  right: 0;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  line-height: 1.33;
+  font-weight: 400;
+  white-space: nowrap;
 }
+
+/* Arrow */
 [data-tip]::before {
-  content: ""; top: calc(100% + 3px); right: 15px;
-  width: 10px; height: 10px; background: var(--foreground); border-radius: 2px; transform: rotate(45deg);
+  content: "";
+  top: calc(100% + 3px);
+  right: 15px;
+  width: 10px;
+  height: 10px;
+  background: var(--foreground);
+  border-radius: 2px;
+  transform: rotate(45deg);
 }
+
 @media (hover: hover) {
-  [data-tip]:hover::after, [data-tip]:hover::before,
-  [data-tip]:focus-visible::after, [data-tip]:focus-visible::before { opacity: 1; }
+  [data-tip]:hover::after,
+  [data-tip]:hover::before,
+  [data-tip]:focus-visible::after,
+  [data-tip]:focus-visible::before {
+    opacity: 1;
+  }
 }
 
-/* Theme toggle icons */
-.theme-btn svg { width: 1.25rem; height: 1.25rem; transition: all 0.15s; }
-.theme-btn .icon-moon { transform: rotate(0) scale(1); }
-.theme-btn .icon-sun { position: absolute; transform: rotate(90deg) scale(0); }
-.dark .theme-btn .icon-moon { transform: rotate(-90deg) scale(0); }
-.dark .theme-btn .icon-sun { transform: rotate(0) scale(1); }
+/* =========================================================================
+   4.3  sun / moon icon swap
 
-/* Dropzone */
-.dz-wrap { width: 100%; display: flex; flex-direction: column; gap: var(--space-md); }
-.formats { display: none; }
-@media (min-width: 40rem) { .formats { display: inline; } }
+   Shows the moon in light mode and the sun in dark mode.
+   "Dark" means: the user forced it (data-theme="dark"), or no choice is
+   saved and the browser prefers dark.
+   ========================================================================== */
+
+.theme-btn {
+  position: relative;
+}
+
+.theme-btn svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: all 0.15s;
+}
+
+/* Light (default) */
+.theme-btn .icon-moon {
+  transform: rotate(0) scale(1);
+}
+
+.theme-btn .icon-sun {
+  position: absolute;
+  transform: rotate(90deg) scale(0);
+}
+
+/* Dark: browser preference, no saved choice */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-btn .icon-moon {
+    transform: rotate(-90deg) scale(0);
+  }
+
+  :root:not([data-theme]) .theme-btn .icon-sun {
+    transform: rotate(0) scale(1);
+  }
+}
+
+/* Dark: saved choice */
+:root[data-theme="dark"] .theme-btn .icon-moon {
+  transform: rotate(-90deg) scale(0);
+}
+
+:root[data-theme="dark"] .theme-btn .icon-sun {
+  transform: rotate(0) scale(1);
+}
+
+/* =========================================================================
+   4.4  supported formats line + drop area + counter
+   ========================================================================== */
+
+.dz-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Supported formats line: always visible, wraps on small screens */
+.formats {
+  display: block;
+}
+
 .dropzone {
   position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  width: 100%; min-height: 18rem; padding: var(--space-3xl); gap: var(--space-lg);
-  border: 3px dashed var(--foreground); border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 18rem;
+  padding: var(--space-3xl);
+  gap: var(--space-lg);
+  border: 3px dashed var(--foreground);
+  border-radius: var(--radius-sm);
   transition: color 0.15s, background-color 0.15s, border-color 0.15s;
   cursor: pointer;
 }
-@media (min-width: 40rem) { .dropzone { min-height: 21rem; } }
-@media (min-width: 48rem) { .dropzone { min-height: 24rem; } }
-.dropzone.is-over { border-color: var(--accent-primary); background: var(--accent-secondary); }
-.dropzone.is-busy { opacity: 0.5; cursor: not-allowed; }
-.dz-prompt { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; color: var(--foreground); }
-.dz-text { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.25; }
-.dz-browse { color: var(--accent-primary); }
-.dz-browse:hover { text-decoration: underline; }
-.dz-count { position: absolute; right: var(--space-xl); bottom: var(--space-md); }
+
+.dropzone.is-over {
+  border-color: var(--accent-primary);
+  background: var(--accent-secondary);
+}
+
+.dropzone.is-busy {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dz-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  color: var(--foreground);
+}
+
+.dz-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.dz-browse {
+  color: var(--accent-primary);
+}
+
+.dz-browse:hover {
+  text-decoration: underline;
+}
+
+.dz-count {
+  position: absolute;
+  right: var(--space-xl);
+  bottom: var(--space-md);
+}
+
+@media (min-width: 40rem) {
+  .dropzone {
+    min-height: 21rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .dropzone {
+    min-height: 24rem;
+  }
+}
+
+/* =========================================================================
+   4.5  queued files inside the dropzone
+   ========================================================================== */
 
 .file-list {
-  width: 100%; max-width: 32rem;
-  display: flex; flex-direction: column; gap: var(--space-sm);
-  text-align: left; font-size: 0.875rem; font-weight: 700; color: var(--muted-foreground);
+  width: 100%;
+  max-width: 32rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
 }
-.file-item { display: flex; align-items: center; gap: var(--space-lg); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.file-name { flex: 1 1 0%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.file-icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
-.status { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
-.status-processing { color: var(--muted-foreground); animation: spin 1s linear infinite; }
-.status-done { color: var(--green); }
-.status-failed { color: var(--red); }
-.file-remove svg { width: 1rem; height: 1rem; }
 
-.actions { width: 100%; display: flex; justify-content: flex-end; gap: var(--space-md); }
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
-/* Share section */
-.share { width: 100%; display: flex; flex-direction: column; gap: var(--fluid-lg-2xl); font-size: 1.125rem; }
-.share-row { display: flex; flex-direction: column; gap: var(--space-md); }
-.share-label { width: 11rem; }
-.share-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
-.share-grid .btn svg { width: 1rem; height: 1rem; }
-.share-grid .btn { padding-inline: 1rem; }
-.share-grid .btn span { display: none; }
+.file-name {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.file-remove svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Status icons */
+.status {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.status-processing {
+  color: var(--muted-foreground);
+  animation: spin 1s linear infinite;
+}
+
+.status-done {
+  color: var(--green);
+}
+
+.status-failed {
+  color: var(--red);
+}
+
+/* =========================================================================
+   4.6  share buttons, copy-link box, bookmark button
+   ========================================================================== */
+
+.share {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fluid-lg-2xl);
+  font-size: 1.125rem;
+}
+
+.share-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.share-label {
+  width: 11rem;
+}
+
+/* Social buttons */
+.share-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.share-grid .btn {
+  padding-inline: 1rem;
+}
+
+.share-grid .btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.share-grid .btn span {
+  display: none;
+}
+
+/* Copy-link box */
 .copy-box {
-  display: flex; align-items: stretch; overflow: hidden;
-  border: 2px solid var(--foreground); border-radius: var(--corner-radius);
-  background: var(--background); text-align: left; cursor: pointer;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: var(--corner-radius);
+  background: var(--background);
+  text-align: left;
+  cursor: pointer;
 }
-.copy-value { flex: 1 1 0%; min-width: 0; display: flex; align-items: center; height: 2.5rem; padding: 0.25rem 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
-.copy-icon { display: inline-flex; align-items: center; justify-content: center; height: 2.5rem; padding-inline: var(--space-lg); border-left: 2px solid var(--foreground); background: var(--background); color: var(--foreground); transition: background-color 0.15s; }
-.copy-box:hover .copy-icon { background: color-mix(in oklab, var(--muted) 50%, transparent); }
-.copy-icon svg { width: 1.25rem; height: 1.25rem; }
-.bookmark svg { width: 1.25rem; height: 1.25rem; }
 
-@media (min-width: 40rem) {
-  .share-row { flex-direction: row; align-items: center; }
-  .share-grid .btn-first { min-width: 5rem; }
-  .copy-box { width: 50%; max-width: 24rem; }
-}
-@media (min-width: 48rem) { .share-grid .btn span { display: inline; } }
-@media (min-width: 64rem) { .share-label { width: var(--share-width); } }
-
-/* Clear-all dialog */
-.dialog {
-  position: fixed; inset: 0; margin: auto;
-  width: 100%; max-width: calc(100% - 2rem);
-  display: none; gap: var(--space-lg);
-  padding: var(--space-xl);
-  border: 2px solid var(--foreground); border-radius: var(--corner-radius);
-  background: var(--background); color: var(--foreground);
-}
-.dialog[open] { display: grid; animation: dialog-in 0.2s ease-out; }
-.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
-.dialog-head { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: var(--space-sm); }
-.dialog-title { line-height: 1; }
-.dialog-foot { display: flex; flex-direction: column-reverse; gap: var(--space-lg); }
-@media (min-width: 40rem) {
-  .dialog { max-width: 32rem; }
-  .dialog-foot { flex-direction: row; justify-content: flex-end; }
-}
-@keyframes dialog-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-
-/* 6. TOASTS (replaces the "sonner" library) ---------------------------- */
-.toaster {
-  position: fixed; z-index: 999999;
-  right: 24px; bottom: 24px; width: 356px;
-  display: flex; flex-direction: column-reverse; gap: 14px;
+.copy-value {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   pointer-events: none;
 }
+
+.copy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  padding-inline: var(--space-lg);
+  border-left: 2px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.15s;
+}
+
+.copy-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.copy-box:hover .copy-icon {
+  background: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+
+/* Bookmark button */
+.bookmark svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .share-row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .share-grid .btn-first {
+    min-width: 5rem;
+  }
+
+  .copy-box {
+    width: 50%;
+    max-width: 24rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .share-grid .btn span {
+    display: inline;
+  }
+}
+
+@media (min-width: 64rem) {
+  .share-label {
+    width: var(--share-width);
+  }
+}
+
+/* =========================================================================
+   4.7  "Clear all files?" modal
+   ========================================================================== */
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  max-width: calc(100% - 2rem);
+  display: none;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  border: 2px solid var(--foreground);
+  border-radius: var(--corner-radius);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dialog[open] {
+  display: grid;
+  animation: dialog-in 0.2s ease-out;
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.dialog-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--space-sm);
+}
+
+.dialog-title {
+  line-height: 1;
+}
+
+.dialog-foot {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-lg);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (min-width: 40rem) {
+  .dialog {
+    max-width: 32rem;
+  }
+
+  .dialog-foot {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+/* =========================================================================
+   4.8  toast notifications (replaces "sonner")
+   Types: info | success | warning | error
+   ========================================================================== */
+
+.toaster {
+  position: fixed;
+  z-index: 999999;
+  right: 24px;
+  bottom: 24px;
+  width: 356px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 14px;
+  pointer-events: none;
+}
+
 .toast {
-  pointer-events: auto; user-select: none;
+  pointer-events: auto;
+  user-select: none;
   padding: var(--space-md) var(--space-lg);
-  border: 2px solid var(--toast-border); border-radius: var(--corner-radius);
-  background: var(--toast-neutral); color: var(--toast-text);
-  display: flex; flex-direction: column; gap: 2px; justify-content: center;
+  border: 2px solid var(--toast-border);
+  border-radius: var(--corner-radius);
+  background: var(--toast-neutral);
+  color: var(--toast-text);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
   min-height: 3rem;
   animation: toast-in 0.3s ease-out;
 }
-.toast-info { background: var(--toast-info); }
-.toast-success { background: var(--toast-success); }
-.toast-warning { background: var(--toast-warning); }
-.toast-error { background: var(--toast-error); }
-.toast-out { opacity: 0; transform: translateY(8px); transition: opacity 0.25s, transform 0.25s; }
-@keyframes toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@media (max-width: 600px) { .toaster { left: 16px; right: 16px; bottom: 16px; width: auto; } }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+.toast-info {
+  background: var(--toast-info);
+}
+
+.toast-success {
+  background: var(--toast-success);
+}
+
+.toast-warning {
+  background: var(--toast-warning);
+}
+
+.toast-error {
+  background: var(--toast-error);
+}
+
+.toast-out {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .toaster {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+  }
 }

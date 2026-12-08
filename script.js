@@ -7,7 +7,7 @@
 const CONFIG = {
   brandName: "ZeroExif",                         // shown in the logo and in the ZIP file name
   siteUrl: "https://zeroexif.com/",              // used by the share buttons and "copy link"
-  githubUrl: "https://github.com/tislamkanon", // source link in header and footer
+  githubUrl: "https://github.com/tislamkanon", // source link in the footer
 };
 
 // The cleaning engine is loaded only when needed (it is the largest file).
@@ -73,28 +73,48 @@ const ICONS = {
 // ---- Config applied to the page -----------------------------------------
 document.querySelectorAll("[data-brand-name]").forEach((el) => (el.textContent = CONFIG.brandName));
 document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
-$("github-link").href = CONFIG.githubUrl;
-$("source-link").href = CONFIG.githubUrl;
-$("copy-value").textContent = CONFIG.siteUrl;
+// Optional elements use ?. so removing one from the HTML never stops the script.
+const sourceLink = $("source-link");
+if (sourceLink) sourceLink.href = CONFIG.githubUrl;
+const copyValue = $("copy-value");
+if (copyValue) copyValue.textContent = CONFIG.siteUrl;
 
 // ==========================================================================
-// THEME (light / dark / system, same behavior as next-themes)
+// THEME
+// By default the page follows the browser/OS setting (handled in CSS).
+// The toggle sets a manual override on <html data-theme="light|dark">.
+// Toggling back to the browser's own theme removes the override, so the
+// page follows the browser again.
 // ==========================================================================
+const THEME_KEY = "theme";
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
-const storedTheme = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
-const isDark = () => root.classList.contains("dark");
-function applyTheme(theme) {
-  const dark = theme === "dark" || (theme !== "light" && darkQuery.matches);
-  root.classList.toggle("dark", dark);
+
+function readTheme() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    return t === "light" || t === "dark" ? t : null;
+  } catch { return null; }
 }
-$("theme-toggle").addEventListener("click", () => {
+function saveTheme(theme) {
+  try {
+    if (theme) localStorage.setItem(THEME_KEY, theme);
+    else localStorage.removeItem(THEME_KEY);
+  } catch { /* storage blocked */ }
+}
+function applyTheme(theme) {
+  if (theme) root.dataset.theme = theme;
+  else delete root.dataset.theme;
+}
+const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : darkQuery.matches);
+
+applyTheme(readTheme());
+
+$("theme-toggle")?.addEventListener("click", () => {
   const next = isDark() ? "light" : "dark";
-  try { localStorage.setItem("theme", next); } catch { /* storage blocked */ }
-  applyTheme(next);
-});
-darkQuery.addEventListener("change", () => {
-  const t = storedTheme();
-  if (t === null || t === "system") applyTheme("system");
+  const matchesBrowser = (next === "dark") === darkQuery.matches;
+  const override = matchesBrowser ? null : next;
+  saveTheme(override);
+  applyTheme(override);
 });
 
 // ==========================================================================

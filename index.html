@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free &amp; Private Metadata Remover</title>
   <meta name="description" content="Remove targeted metadata from supported images, videos, audio, PDFs, and documents. Free, no account, no file uploads.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFBF2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="data:,">
 
-  <!-- Applies the saved theme before first paint so there is no white flash in dark mode -->
+  <!-- Applies a saved manual theme before first paint. With no saved choice, CSS follows the browser setting. -->
   <script>
     (function () {
       try {
         var t = localStorage.getItem("theme");
-        var dark = t === "dark" || ((t === null || t === "system") && matchMedia("(prefers-color-scheme: dark)").matches);
-        if (dark) document.documentElement.classList.add("dark");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
       } catch (e) {}
     })();
   </script>
@@ -38,9 +39,6 @@
             <span class="brand-name" data-brand-name>ZeroExif</span>
           </a>
           <div class="nav-actions">
-            <a id="github-link" class="btn btn-ghost btn-icon-lg" href="#" target="_blank" rel="noopener noreferrer" aria-label="View source code on GitHub" data-tip="View source code on GitHub">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  class="icon-20" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            </a>
             <button id="theme-toggle" class="btn btn-ghost btn-icon-lg theme-btn" type="button" aria-label="Toggle theme" data-tip="Toggle theme">
               <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
               <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
@@ -54,7 +52,8 @@
       <main>
         <div class="home">
           <section>
-            <h1 class="type-fluid type-hero">ZeroExif strips hidden metadata directly in your browser, so your files never leave your device and safe sharing becomes effortless.</section>
+            <h1 class="type-fluid type-hero">ZeroExif strips hidden metadata directly in your browser, so your files never leave your device and safe sharing becomes effortless.</h1>
+          </section>
 
           <div class="tool">
             <div class="dz-wrap">
