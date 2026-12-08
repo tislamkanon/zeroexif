@@ -13,6 +13,12 @@ const CONFIG = {
 // The cleaning engine is loaded only when needed (it is the largest file).
 const ENGINE_URL = "./engine/engine.js";
 
+// Read-only inspector (separate lazy file). Phase 1 covers images, PDF and DOCX.
+const INSPECT_URL = "./engine/inspect.js";
+const INSPECTABLE_KINDS = new Set(["jpeg", "image", "pdf", "docx"]);
+const CATEGORY_ORDER = ["Location", "Device", "Time", "Identity", "Software", "Hidden content"];
+const RISK_LABEL = { high: "High", medium: "Medium", low: "Low" };
+
 // ---- Limits and accepted files (port of constants.ts) --------------------
 const MAX_FILE_COUNT = 10;
 const MAX_FILE_SIZE_MB = 100;
@@ -169,11 +175,130 @@ let processing = false;
 fileInput.setAttribute("accept", ACCEPTED_EXTENSIONS.join(","));
 $("formats").textContent = ACCEPTED_EXTENSIONS.map((e) => e.replace(/^\./, "").toUpperCase()).join(" · ");
 
+// ==========================================================================
+// INSPECTOR (read-only: shows what the cleaner can remove, never changes a file)
+// ==========================================================================
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+let scanning = false;
+
+// Sequential: one file at a time. Cleaning never waits on this and never depends on it.
+async function scanQueue() {
+  if (scanning) return;
+  scanning = true;
+  try {
+    const inspector = await import(INSPECT_URL);
+    let next;
+    while ((next = files.find((f) => f.scan === "pending"))) {
+      next.scan = "scanning";
+      render();
+      try {
+        next.report = await inspector.inspectFile(next.file);
+        next.scan = next.report.status === "ok" ? "done" : "failed";
+      } catch (err) {
+        console.error(err);
+        next.scan = "failed";
+      }
+      render();
+    }
+  } catch (err) {
+    console.error(err);
+    files.forEach((f) => { if (f.scan === "pending") f.scan = "failed"; });
+    render();
+  } finally {
+    scanning = false;
+  }
+}
+
+function updateSummary() {
+  const el = $("risk-summary");
+  if (!el) return;
+  const done = files.filter((f) => f.scan === "done");
+  const busy = files.some((f) => f.scan === "pending" || f.scan === "scanning");
+  const high = done.reduce((n, f) => n + f.report.items.filter((i) => i.risk === "high").length, 0);
+  const notInspected = files.filter((f) => f.scan === "skip" || f.scan === "failed").length;
+  const parts = [];
+  if (busy) {
+    parts.push("Checking files...");
+  } else {
+    if (done.length) parts.push(high ? `${plural(high, "high-risk item")} found` : "No high-risk items found in the fields checked");
+    if (notInspected) parts.push(`${plural(notInspected, "file")} not inspected`);
+  }
+  el.textContent = parts.join(" \u00b7 ");
+  el.hidden = parts.length === 0;
+  el.classList.toggle("has-high", !busy && high > 0);
+}
+
+function buildViewButton(item) {
+  if (item.scan === "skip") return null;
+  if (item.scan === "failed") {
+    const s = document.createElement("span");
+    s.className = "type-fluid type-body-sm muted";
+    s.textContent = "Can't inspect";
+    return s;
+  }
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn btn-link type-fluid type-button view-btn";
+  if (item.scan !== "done") {
+    b.textContent = "Scanning...";
+    b.disabled = true;
+    return b;
+  }
+  b.textContent = item.open ? "Hide Metadata" : "View Metadata";
+  b.setAttribute("aria-expanded", String(item.open));
+  b.setAttribute("aria-controls", `inspect-${item.id}`);
+  b.addEventListener("click", (e) => {
+    e.stopPropagation(); // do not open the file picker
+    item.open = !item.open;
+    render();
+  });
+  return b;
+}
+
+function buildPanel(item) {
+  const { items, checked } = item.report;
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    n.className = cls;
+    if (text !== undefined) n.textContent = text; // textContent only: values come from untrusted files
+    return n;
+  };
+  const panel = el("div", "inspect-panel");
+  panel.id = `inspect-${item.id}`;
+  panel.addEventListener("click", (e) => e.stopPropagation()); // do not open the file picker
+
+  panel.appendChild(el("p", "type-fluid type-label w-600",
+    items.length ? `${plural(items.length, "item")} found` : "No items found in the fields checked"));
+
+  for (const cat of CATEGORY_ORDER) {
+    const group = items.filter((i) => i.category === cat);
+    if (!group.length) continue;
+    panel.appendChild(el("p", "inspect-cat type-fluid type-body-sm w-600", cat));
+    const ul = el("ul", "inspect-rows");
+    for (const it of group) {
+      const li = el("li", `inspect-row risk-${it.risk}`);
+      li.append(
+        el("span", "inspect-label type-fluid type-body-sm muted", it.label),
+        el("span", "inspect-value type-fluid type-body-sm w-500", it.value),
+        el("span", "risk-badge type-fluid type-sidenav w-600", RISK_LABEL[it.risk]),
+      );
+      ul.appendChild(li);
+    }
+    panel.appendChild(ul);
+  }
+
+  panel.appendChild(el("p", "type-fluid type-legal muted",
+    `Checked: ${checked.join(", ")}. Other fields are not listed here, so this is not proof that no other metadata exists.`));
+  return panel;
+}
+
 function render() {
   fileList.textContent = "";
   for (const item of files) {
     const li = document.createElement("li");
-    li.className = "file-item";
+    li.className = "file-entry";
+    const row = document.createElement("div");
+    row.className = "file-item";
 
     const icon = document.createElement("span");
     icon.innerHTML = ICONS.file;
@@ -199,7 +324,10 @@ function render() {
       render();
     });
 
-    li.append(icon, name, status, rm);
+    const view = buildViewButton(item);
+    row.append(icon, name, ...(view ? [view] : []), status, rm);
+    li.appendChild(row);
+    if (item.open && item.report) li.appendChild(buildPanel(item));
     fileList.appendChild(li);
   }
 
@@ -212,6 +340,7 @@ function render() {
   clearBtn.disabled = files.length === 0 || processing;
   $("clean-spinner").hidden = !processing;
   document.title = processing ? "Cleaning metadata..." : baseTitle;
+  updateSummary();
 }
 
 // Validates a batch, then queues it. Returns without queuing anything if any file is rejected.
@@ -228,9 +357,16 @@ function handleFiles(fileListLike) {
     if (files.length + incoming.length > MAX_FILE_COUNT) return showError("file_count");
     if (totalSize([...files.map((f) => f.file), ...incoming]) > MAX_TOTAL_FILE_SIZE_BYTES) return showError("batch_too_large");
 
-    for (const file of incoming) files.push({ id: crypto.randomUUID(), file, status: "idle" });
+    for (const file of incoming) {
+      files.push({
+        id: crypto.randomUUID(), file, status: "idle",
+        scan: INSPECTABLE_KINDS.has(getKindForFilename(file.name)) ? "pending" : "skip",
+        report: null, open: false,
+      });
+    }
     toast("success", incoming.length === 1 ? "1 File queued" : `${incoming.length} Files queued`, "", 1700);
     render();
+    scanQueue();
     import(ENGINE_URL).catch(() => {}); // warm up the engine while the visitor reads the page
   } catch (err) {
     console.error(err);

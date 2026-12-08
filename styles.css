@@ -6,7 +6,7 @@
    2. BASE        2.1 Reset   2.2 Utilities   2.3 Type scale   2.4 Animations
    3. LAYOUT      3.1 Page   3.2 Header   3.3 Footer   3.4 Side nav
    4. COMPONENTS  4.1 Button   4.2 Tooltip   4.3 Theme toggle   4.4 Dropzone
-                  4.5 File list   4.6 Share   4.7 Dialog   4.8 Toast
+                  4.5 File list   4.6 Share   4.7 Dialog   4.8 Toast   4.9 Inspector
 
    Rules: tokens hold variables only. Each component only styles itself.
    ========================================================================== */
@@ -46,6 +46,7 @@
   --ring: #a1a1a1;
   --accent-primary: #0973dc;
   --accent-secondary: #f0f8ff;
+  --warn: #b45309;
 
   /* Component colors that differ per theme */
   --ghost-hover-bg: var(--accent);
@@ -84,6 +85,7 @@
   --ring: #737373;
   --accent-primary: #5896f3;
   --accent-secondary: #000d1f;
+  --warn: #fbbf24;
   --ghost-hover-bg: color-mix(in oklab, var(--accent) 50%, transparent);
   --destructive-bg: color-mix(in oklab, var(--destructive) 60%, transparent);
   --destructive-bg-hover: color-mix(in oklab, var(--destructive) 60%, transparent);
@@ -108,6 +110,7 @@
   --ring: #737373;
   --accent-primary: #5896f3;
   --accent-secondary: #000d1f;
+  --warn: #fbbf24;
   --ghost-hover-bg: color-mix(in oklab, var(--accent) 50%, transparent);
   --destructive-bg: color-mix(in oklab, var(--destructive) 60%, transparent);
   --destructive-bg-hover: color-mix(in oklab, var(--destructive) 60%, transparent);
@@ -1460,5 +1463,93 @@ main {
     right: 16px;
     bottom: 16px;
     width: auto;
+  }
+}
+
+/* =========================================================================
+   4.9  metadata inspector ("View data" panel + risk summary)
+   Risk colors: high = destructive, medium = warn, low = muted.
+   ========================================================================== */
+
+.file-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.view-btn {
+  height: auto;
+  padding: var(--space-sm) var(--space-md);
+}
+
+.risk-summary {
+  align-self: flex-end;
+  text-align: right;
+}
+
+.risk-summary.has-high {
+  color: var(--destructive);
+}
+
+.inspect-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-height: 18rem;
+  overflow: auto;
+  padding: var(--space-lg);
+  border: 2px solid var(--foreground);
+  border-radius: var(--corner-radius);
+  background: var(--background);
+  color: var(--foreground);
+  cursor: default;
+}
+
+.inspect-cat {
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.inspect-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.inspect-row {
+  --risk-color: var(--muted-foreground);
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: baseline;
+}
+
+.inspect-row.risk-high {
+  --risk-color: var(--destructive);
+}
+
+.inspect-row.risk-medium {
+  --risk-color: var(--warn);
+}
+
+.inspect-value {
+  overflow-wrap: anywhere;
+}
+
+.risk-badge {
+  padding: 0 var(--space-md);
+  border: 2px solid var(--risk-color);
+  border-radius: var(--corner-radius);
+  color: var(--risk-color);
+}
+
+@media (max-width: 40rem) {
+  .inspect-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .inspect-label {
+    grid-column: 1 / -1;
   }
 }
