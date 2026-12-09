@@ -247,12 +247,67 @@ function buildViewButton(item) {
   b.textContent = item.open ? "Hide Metadata" : "View Metadata";
   b.setAttribute("aria-expanded", String(item.open));
   b.setAttribute("aria-controls", `inspect-${item.id}`);
+  b.addEventListener("mouseenter", () => showPeek(item, b));
+  b.addEventListener("mouseleave", hidePeek);
+  b.addEventListener("focus", () => showPeek(item, b));
+  b.addEventListener("blur", hidePeek);
   b.addEventListener("click", (e) => {
     e.stopPropagation(); // do not open the file picker
     item.open = !item.open;
+    hidePeek();
     render();
   });
   return b;
+}
+
+// ---- Hover preview (mouse devices only): a short glimpse of the findings ----
+const canHover = matchMedia("(hover: hover) and (pointer: fine)");
+const RISK_ORDER = { high: 0, medium: 1, low: 2 };
+const PEEK_MAX = 4;
+const peek = document.createElement("div");
+peek.className = "peek";
+peek.setAttribute("role", "tooltip");
+document.body.appendChild(peek);
+
+function hidePeek() { peek.classList.remove("is-on"); }
+
+function showPeek(item, anchor) {
+  if (!canHover.matches || item.open || !item.report) return;
+  const { items } = item.report;
+  peek.textContent = "";
+  const add = (tag, cls, text, parent = peek) => {
+    const n = document.createElement(tag);
+    n.className = cls;
+    n.textContent = text; // textContent only: values come from untrusted files
+    parent.appendChild(n);
+    return n;
+  };
+  add("p", "type-fluid type-inspect w-600",
+    items.length ? `Glimpse: ${plural(items.length, "item")} found` : "No items found in the fields checked");
+  if (items.length) {
+    const rows = document.createElement("div");
+    rows.className = "peek-rows";
+    const top = [...items].sort((a, b) => RISK_ORDER[a.risk] - RISK_ORDER[b.risk]).slice(0, PEEK_MAX);
+    for (const it of top) {
+      const r = document.createElement("div");
+      r.className = `peek-row risk-${it.risk}`;
+      add("span", "peek-label type-fluid type-inspect muted", it.label, r);
+      add("span", "peek-value type-fluid type-inspect w-500", it.value, r);
+      rows.appendChild(r);
+    }
+    peek.appendChild(rows);
+    const more = items.length - top.length;
+    add("p", "type-fluid type-inspect-note muted",
+      more > 0 ? `+ ${more} more. Click to view all.` : "Click to view all.");
+  }
+  peek.classList.add("is-on");
+  const a = anchor.getBoundingClientRect();
+  const w = peek.offsetWidth, h = peek.offsetHeight, gap = 8;
+  let left = Math.min(Math.max(8, a.right - w), window.innerWidth - w - 8);
+  let top = a.bottom + gap;
+  if (top + h > window.innerHeight - 8) top = Math.max(8, a.top - h - gap);
+  peek.style.left = `${left}px`;
+  peek.style.top = `${top}px`;
 }
 
 function buildPanel(item) {
@@ -267,32 +322,33 @@ function buildPanel(item) {
   panel.id = `inspect-${item.id}`;
   panel.addEventListener("click", (e) => e.stopPropagation()); // do not open the file picker
 
-  panel.appendChild(el("p", "type-fluid type-label w-600",
+  panel.appendChild(el("p", "type-fluid type-inspect w-600",
     items.length ? `${plural(items.length, "item")} found` : "No items found in the fields checked"));
 
   for (const cat of CATEGORY_ORDER) {
     const group = items.filter((i) => i.category === cat);
     if (!group.length) continue;
-    panel.appendChild(el("p", "inspect-cat type-fluid type-body-sm w-600", cat));
+    panel.appendChild(el("p", "inspect-cat type-fluid type-inspect-cat", cat));
     const ul = el("ul", "inspect-rows");
     for (const it of group) {
       const li = el("li", `inspect-row risk-${it.risk}`);
       li.append(
-        el("span", "inspect-label type-fluid type-body-sm muted", it.label),
-        el("span", "inspect-value type-fluid type-body-sm w-500", it.value),
-        el("span", "risk-badge type-fluid type-sidenav w-600", RISK_LABEL[it.risk]),
+        el("span", "inspect-label type-fluid type-inspect muted", it.label),
+        el("span", "inspect-value type-fluid type-inspect w-500", it.value),
+        el("span", "risk-badge type-fluid type-inspect-badge", RISK_LABEL[it.risk]),
       );
       ul.appendChild(li);
     }
     panel.appendChild(ul);
   }
 
-  panel.appendChild(el("p", "type-fluid type-legal muted",
+  panel.appendChild(el("p", "type-fluid type-inspect-note muted",
     `Checked: ${checked.join(", ")}. Other fields are not listed here, so this is not proof that no other metadata exists.`));
   return panel;
 }
 
 function render() {
+  hidePeek();
   fileList.textContent = "";
   for (const item of files) {
     const li = document.createElement("li");

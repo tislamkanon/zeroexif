@@ -5,7 +5,7 @@ import { rm } from "node:fs/promises";
 
 await rm("engine", { recursive: true, force: true });
 await build({
-  entryPoints: { engine: "engine-src/entry.js" },
+  entryPoints: { engine: "engine-src/entry.js", inspect: "engine-src/inspect.js" },
   outdir: "engine",
   bundle: true,
   splitting: true,

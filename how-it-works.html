@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How ZeroExif Works | Free &amp; Private Metadata Remover</title>
+  <meta name="description" content="See how ZeroExif removes hidden metadata from your files inside your browser, and what metadata you can inspect before cleaning.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFBF2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://zeroexif.com/how-it-works">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ZeroExif">
+  <meta property="og:title" content="How ZeroExif Works | Free &amp; Private Metadata Remover">
+  <meta property="og:description" content="See how ZeroExif removes hidden metadata from your files inside your browser, and what metadata you can inspect before cleaning.">
+  <meta property="og:url" content="https://zeroexif.com/how-it-works">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="How ZeroExif Works | Free &amp; Private Metadata Remover">
+  <meta name="twitter:description" content="See how ZeroExif removes hidden metadata from your files inside your browser, and what metadata you can inspect before cleaning.">
+  <link rel="icon" href="data:,">
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/how-it-works.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="container">
+
+      <!-- NAVBAR -->
+      <header class="site-header">
+        <nav class="nav" aria-label="Main">
+          <a href="/" class="brand type-fluid type-h1" aria-label="Home">
+            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span class="brand-name">ZeroExif</span>
+          </a>
+          <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-ghost btn-icon-lg theme-btn" type="button" aria-label="Toggle theme" data-tip="Toggle theme">
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <span class="sr-only">Toggle theme</span>
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <!-- MAIN -->
+      <main>
+        <div class="hiw">
+
+          <section>
+            <h1 class="type-fluid type-hero">How ZeroExif works: it finds the hidden details inside your files and removes them, all on your own device.</h1>
+          </section>
+
+          <div class="rule"></div>
+
+          <!-- WHAT IS METADATA -->
+          <section class="hiw-section" aria-labelledby="what-title">
+            <h2 id="what-title" class="type-fluid type-h2 hiw-title">What is metadata?</h2>
+            <p class="type-fluid type-body">Metadata is information tucked inside a file that you can't see when you open it. A photo can carry the spot where it was taken and the phone that took it. A PDF or Word file can carry the author's name and the app that made it. Share the file and all of that goes along with it.</p>
+            <p class="type-fluid type-body">ZeroExif exists to take that baggage out before you share.</p>
+          </section>
+
+          <!-- STEPS -->
+          <section class="hiw-section" aria-labelledby="steps-title">
+            <h2 id="steps-title" class="type-fluid type-h2 hiw-title">Four simple steps</h2>
+            <ol class="steps">
+              <li class="step">
+                <span class="step-num type-fluid type-label" aria-hidden="true">1</span>
+                <div class="step-body">
+                  <h3 class="type-fluid type-bodylg-sm w-600">Add your files</h3>
+                  <p class="type-fluid type-body muted">Drag files onto the drop area or click it to browse. You can queue up to 10 files at once, with each file up to 100 MB and 500 MB in total.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num type-fluid type-label" aria-hidden="true">2</span>
+                <div class="step-body">
+                  <h3 class="type-fluid type-bodylg-sm w-600">Look inside (optional)</h3>
+                  <p class="type-fluid type-body muted">Press <strong>View Metadata</strong> next to a file to see what it's carrying, sorted by category and marked with a risk level. On a computer, hovering over the button shows a quick glimpse first. This is read-only, so nothing changes in your file.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num type-fluid type-label" aria-hidden="true">3</span>
+                <div class="step-body">
+                  <h3 class="type-fluid type-bodylg-sm w-600">Press Remove metadata</h3>
+                  <p class="type-fluid type-body muted">ZeroExif cleans each file one by one, right in your browser tab. A spinner shows progress, then a tick or a cross shows how each file went.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num type-fluid type-label" aria-hidden="true">4</span>
+                <div class="step-body">
+                  <h3 class="type-fluid type-bodylg-sm w-600">Download the clean copy</h3>
+                  <p class="type-fluid type-body muted">One file downloads on its own. Several files arrive together as a single ZIP. Cleaned files get <code>_cleaned</code> added to their names, and your originals are never touched.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <!-- PRIVATE -->
+          <section class="hiw-section" aria-labelledby="private-title">
+            <h2 id="private-title" class="type-fluid type-h2 hiw-title">Your files stay with you</h2>
+            <p class="type-fluid type-body">ZeroExif does all of its work inside your browser. Your files are never sent to a server, so there's nothing to upload, nothing stored on our side, and no account to create. Once the page has loaded, the cleaning itself needs no connection to us.</p>
+          </section>
+
+          <!-- VIEWABLE METADATA -->
+          <section class="hiw-section" aria-labelledby="view-title">
+            <h2 id="view-title" class="type-fluid type-h2 hiw-title">What metadata can you view?</h2>
+            <p class="type-fluid type-body">The inspector works on every file type ZeroExif supports: <strong>images</strong>, <strong>PDFs</strong>, <strong>Word (.docx)</strong> files, <strong>video</strong> and <strong>audio</strong>. Everything it finds is grouped into six categories:</p>
+
+            <ul class="cat-grid">
+              <li class="cat-card">
+                <h3 class="type-fluid type-label w-600">Location</h3>
+                <p class="type-fluid type-body-sm muted">Where a photo was taken, such as GPS coordinates.</p>
+              </li>
+              <li class="cat-card">
+                <h3 class="type-fluid type-label w-600">Device</h3>
+                <p class="type-fluid type-body-sm muted">The camera or phone that made the file, like its brand and model.</p>
+              </li>
+              <li class="cat-card">
+                <h3 class="type-fluid type-label w-600">Time</h3>
+                <p class="type-fluid type-body-sm muted">When the file was captured, created or last changed.</p>
+              </li>
+              <li class="cat-card">
+                <h3 class="type-fluid type-label w-600">Identity</h3>
+                <p class="type-fluid type-body-sm muted">Names tied to the file, such as an author, owner or company.</p>
+              </li>
+              <li class="cat-card">
+                <h3 class="type-fluid type-label w-600">Software</h3>
+                <p class="type-fluid type-body-sm muted">The apps or tools used to create or edit the file.</p>
+              </li>
+              <li class="cat-card">
+                <h3 class="type-fluid type-label w-600">Hidden content</h3>
+                <p class="type-fluid type-body-sm muted">Extra data riding along inside the file that isn't visible on the page.</p>
+              </li>
+            </ul>
+
+            <h3 class="type-fluid type-bodylg-sm w-600 hiw-sub">Risk levels</h3>
+            <p class="type-fluid type-body">Each item found gets a badge so you can spot the important ones quickly.</p>
+            <ul class="risk-list">
+              <li class="risk-item risk-high">
+                <span class="risk-badge type-fluid type-inspect-badge">High</span>
+                <span class="type-fluid type-body">Can point to you or a place directly, so remove these before sharing.</span>
+              </li>
+              <li class="risk-item risk-medium">
+                <span class="risk-badge type-fluid type-inspect-badge">Medium</span>
+                <span class="type-fluid type-body">Reveals habits or details that could help someone piece things together.</span>
+              </li>
+              <li class="risk-item risk-low">
+                <span class="risk-badge type-fluid type-inspect-badge">Low</span>
+                <span class="type-fluid type-body">Minor technical details with little privacy impact.</span>
+              </li>
+            </ul>
+            <p class="type-fluid type-body muted">After files are scanned, a short summary under the drop area tells you how many high-risk items were found.</p>
+          </section>
+
+          <!-- SUPPORTED -->
+          <section class="hiw-section" aria-labelledby="formats-title">
+            <h2 id="formats-title" class="type-fluid type-h2 hiw-title">What can ZeroExif clean?</h2>
+            <div class="table-wrap">
+              <table class="formats-table type-fluid type-body-sm">
+                <caption class="sr-only">File types ZeroExif supports</caption>
+                <thead>
+                  <tr><th scope="col">Type</th><th scope="col">Formats</th><th scope="col">Can view first?</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Images</th><td>JPG, PNG, WebP, GIF</td><td>Yes</td></tr>
+                  <tr><th scope="row">Documents</th><td>PDF, DOCX</td><td>Yes</td></tr>
+                  <tr><th scope="row">Video</th><td>MP4, MOV, WebM, MKV</td><td>Yes</td></tr>
+                  <tr><th scope="row">Audio</th><td>MP3, WAV, FLAC, AAC, M4A</td><td>Yes</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="type-fluid type-body muted">Every supported file can be inspected before it is cleaned, so you always know what is being removed.</p>
+          </section>
+
+          <!-- LIMITS -->
+          <section class="hiw-section" aria-labelledby="limits-title">
+            <h2 id="limits-title" class="type-fluid type-h2 hiw-title">Good to know</h2>
+            <ul class="notes">
+              <li class="type-fluid type-body"><strong>Animated PNG and WebP files are skipped.</strong> Cleaning them in the browser would flatten the animation into a single frame, so ZeroExif rejects them instead.</li>
+              <li class="type-fluid type-body"><strong>The inspector isn't a full guarantee.</strong> It lists the fields it checks. If it finds nothing, that doesn't prove no other metadata exists.</li>
+              <li class="type-fluid type-body"><strong>If a file fails,</strong> you'll see a red cross next to it. The other files in the batch still finish and download.</li>
+            </ul>
+          </section>
+
+          <div class="rule"></div>
+
+          <section class="hiw-cta">
+            <p class="type-fluid type-bodylg-sm w-600">Ready to try it?</p>
+            <a href="/index.html" class="btn btn-default type-fluid type-button-lg btn-fluid-pad">Open ZeroExif</a>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="type-fluid type-footer muted">A healthier habit for sharing online.</p>
+        </div>
+      </footer>
+
+      <!-- SIDE NAV (wide screens) -->
+      <aside class="sidenav-d">
+        <div class="sidenav-d-inner">
+          <button id="to-top" type="button" class="btn btn-icon btn-top" aria-label="Scroll to top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          </button>
+          <nav class="sidenav-links" aria-label="Secondary">
+            <a href="/how-it-works.html" class="type-fluid type-sidenav" aria-current="page">How it works</a>
+            <a href="/blog.html" class="type-fluid type-sidenav">Blog</a>
+            <div class="copyright">
+              <span class="type-fluid type-legal muted">&copy; <span data-year></span></span>
+              <span class="type-fluid type-legal muted pt-sm">ZeroExif. All rights reserved.</span>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- BOTTOM NAV (small screens) -->
+      <div class="sidenav-m">
+        <div class="copyright">
+          <span class="type-fluid type-legal muted">&copy;<span data-year></span></span>
+          <span class="type-fluid type-legal muted">ZeroExif. All rights reserved.</span>
+        </div>
+        <div class="sidenav-m-links">
+          <a href="/how-it-works.html" class="type-fluid type-sidenav" aria-current="page">How it works</a>
+          <a href="/blog.html" class="type-fluid type-sidenav">Blog</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Small page script: theme toggle, year, scroll to top (script.js is only for the home page) -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var dark = matchMedia("(prefers-color-scheme: dark)");
+      var isDark = function () { return root.dataset.theme ? root.dataset.theme === "dark" : dark.matches; };
+
+      document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var next = isDark() ? "light" : "dark";
+        var matchesBrowser = (next === "dark") === dark.matches;
+        var override = matchesBrowser ? null : next;
+        try {
+          if (override) localStorage.setItem("theme", override);
+          else localStorage.removeItem("theme");
+        } catch (e) {}
+        if (override) root.dataset.theme = override;
+        else delete root.dataset.theme;
+      });
+
+      document.getElementById("to-top").addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+</body>
+</html>
