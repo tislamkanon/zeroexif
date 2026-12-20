@@ -1,0 +1,20 @@
+{
+  "name": "landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:engine": "node scripts/build-engine.mjs",
+    "build:auth": "node scripts/build-auth.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "exifr": "^7.1.3",
+    "firebase": "^13.5.1",
+    "jszip": "^3.10.1",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "firebase-admin": "^14.6.0"
+  }
+}

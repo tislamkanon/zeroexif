@@ -1,0 +1,11 @@
+node_modules/
+.firebase/
+.firebaserc
+firebase.json
+firebase-debug.log
+serviceAccountKey.json
+admin/js/firebase-config.js
+firebase-config.js
+.env
+*.zip
+.blog-pending.json

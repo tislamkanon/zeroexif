@@ -1,0 +1,261 @@
+/* ==========================================================================
+   auth.css | navbar sign-in buttons, account menu, sign-in dialog.
+   Load AFTER styles.css (and how-it-works.css on that page). Reuses its tokens.
+   When you are happy with it, you can paste it into styles.css as section 4.10.
+   ========================================================================== */
+
+/* Smaller logo (was 28px to 44px) */
+.brand.type-h1 {
+  --min: 22;
+  --max: 32;
+}
+
+/* Navbar slot: logged out shows .auth-out, logged in shows .auth-in.
+   <html data-auth="1"> is set by the inline head script before first paint. */
+.nav-actions {
+  align-items: center;
+}
+
+.auth-out {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.auth-in {
+  display: none;
+  position: relative;
+}
+
+:root[data-auth="1"] .auth-out {
+  display: none;
+}
+
+:root[data-auth="1"] .auth-in {
+  display: block;
+}
+
+#auth-profile svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (max-width: 30rem) {
+  .auth-out .btn {
+    padding-inline: 0.625rem;
+  }
+}
+
+/* Account menu */
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  min-width: 14rem;
+  max-width: calc(100vw - 2rem);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-sm);
+  border: 2px solid var(--foreground);
+  border-radius: var(--corner-radius);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.menu-email {
+  padding: var(--space-md);
+  margin-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: var(--space-md);
+  border-radius: var(--corner-radius);
+  text-align: left;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--muted);
+  outline: none;
+}
+
+/* Sign-in / settings dialog (uses the existing .dialog) */
+.dialog-x {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+}
+
+.dialog-x svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.auth-form,
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.input {
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--corner-radius);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 1rem; /* 16px stops iOS from zooming on focus */
+}
+
+.input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  cursor: pointer;
+}
+
+.check input {
+  margin-top: 0.2em;
+  accent-color: var(--foreground);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  color: var(--muted-foreground);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.auth-msg {
+  min-height: 1.35em;
+  color: var(--muted-foreground);
+}
+
+.auth-msg.is-error {
+  color: var(--destructive);
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.link-inline {
+  height: auto;
+  padding: 0;
+}
+
+.auth-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: baseline;
+}
+
+.kv dd {
+  overflow-wrap: anywhere;
+}
+
+/* Avatar, menu cues and settings sections */
+.avatar { position: relative; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; border-radius: 50%; border: 2px solid var(--foreground); font-weight: 600; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.avatar-sm { width: 2rem; height: 2rem; }
+.avatar-md { width: 2.5rem; height: 2.5rem; }
+.avatar-lg { width: 3.5rem; height: 3.5rem; }
+.who { display: flex; align-items: center; gap: var(--space-md); }
+.who-text { min-width: 0; overflow-wrap: anywhere; }
+.menu[hidden] { display: none; }
+.menu { min-width: 16rem; }
+.menu-who { padding: var(--space-md); }
+.menu-line { width: 100%; border-top: 1px solid var(--border); margin-block: var(--space-sm); }
+.menu-item { display: flex; align-items: center; gap: var(--space-md); }
+.menu-item svg { width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+.menu-label { flex: 1; }
+.menu-danger { color: var(--destructive); }
+.badge { padding: 0 var(--space-md); border: 1.5px solid var(--foreground); border-radius: var(--corner-radius); }
+
+.set-section { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-md); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--border); }
+.set-section .field, .set-section .kv { width: 100%; }
+.set-title { display: flex; align-items: center; gap: var(--space-md); }
+.set-title svg { width: 1.1rem; height: 1.1rem; }
+
+/* Quiet hover: a slight shade of the background */
+.menu-item:hover, .menu-item:focus-visible { background: color-mix(in oklab, var(--foreground) 5%, var(--background)); box-shadow: none; }
+.menu-item:focus-visible { outline: 1px solid var(--border); }
+/* Icon and text share one centre line */
+.menu-item, .set-title { line-height: 1; min-height: 2.25rem; align-items: center; }
+.menu-item svg, .set-title svg { display: block; width: 1.125rem; height: 1.125rem; flex-shrink: 0; stroke-width: 1.6; }
+.menu-label { line-height: 1.2; }
+.pass-form { width: 100%; }
+.pass-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md); }
+
+/* The closed-menu button must always show the avatar */
+#auth-profile { display: inline-flex; width: 2.5rem; height: 2.5rem; overflow: visible; opacity: 1; visibility: visible; }
+#auth-profile .avatar { display: grid !important; visibility: visible !important; opacity: 1 !important; width: 2rem; height: 2rem; min-width: 2rem; color: var(--foreground); background: var(--background); line-height: 1; }
+
+/* Settings scrollbar, with room between it and the content */
+
+.pass-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-md); width: 100%; }
+.pass-ok { color: color-mix(in oklab, var(--green) 65%, var(--foreground)); }
+
+/* Dialog sizes itself to the screen: no scrollbar unless the content really does not fit */
+.dialog[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); border-radius: clamp(4px, 1.4vmin, 12px); }
+.set-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; gap: var(--space-md); padding: 4px 0.25rem 4px 4px; margin: -4px -0.5rem -4px -4px; scrollbar-gutter: stable; }
+.set-section { gap: var(--space-sm); padding-bottom: var(--space-md); }
+.set-section:last-of-type { border-bottom: 0; padding-bottom: 0; }
+
+/* Save name button */
+.btn-name { height: 2rem; padding: 0 0.875rem; font-size: 0.8125rem; background: #1F3123; color: #fff; border: 1px solid color-mix(in oklab, #fff 18%, #1F3123); }
+.btn-name:hover { background: color-mix(in oklab, #fff 8%, #1F3123); }
+
+/* Password requirements */
+.pw-rules { display: flex; flex-direction: column; gap: var(--space-sm); width: 100%; padding: var(--space-sm) var(--space-xs) 0; margin: 0; }
+.pw-rule { display: flex; align-items: center; gap: var(--space-md); margin: 0; line-height: 1.3; color: var(--muted-foreground); }
+.pw-rule svg { width: 1rem; height: 1rem; flex-shrink: 0; stroke-width: 2; }
+.pw-rule.is-met { color: #15803d; }
+:root[data-theme="dark"] .pw-rule.is-met { color: #4ade80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pw-rule.is-met { color: #4ade80; } }
+
+.dialog.is-settings[open] { overflow: hidden; }
+@media (max-width: 40rem) { .dialog { width: calc(100% - 2rem); max-width: calc(100% - 2rem); padding: var(--space-lg); } }
+
+/* Unmet rules turn red once the person has left the password field */
+.pw-rules.show-unmet .pw-rule:not(.is-met) { color: var(--destructive); }
+
+/* Links inside a checkbox label (age and terms confirmation) */
+.check a { text-decoration: underline; text-underline-offset: 3px; }
