@@ -10,12 +10,12 @@ import {
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
 
 const app = initializeApp({
-  apiKey: "AIzaSyBq8V5DMdrc9R16MxiFozintTUN7W4I9Qo",
+  apiKey: "",
   authDomain: "zeroexif.firebaseapp.com",
   projectId: "zeroexif",
   storageBucket: "zeroexif.firebasestorage.app",
   messagingSenderId: "232406430141",
-  appId: "1:232406430141:web:a9eac68bc91beb729462d4",
+  appId: "",
 });
 const auth = getAuth(app);
 const db = getFirestore(app);
