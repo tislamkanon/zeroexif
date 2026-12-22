@@ -5,5 +5,7 @@
   <url><loc>https://zeroexif.com/how-it-works</loc></url>
   <url><loc>https://zeroexif.com/privacy</loc></url>
   <url><loc>https://zeroexif.com/terms</loc></url>
-  <url><loc>https://zeroexif.com/blog</loc></url>
+  <url><loc>https://zeroexif.com/blog</loc><lastmod>2026-12-22T11:47:38.539Z</lastmod></url>
+  <url><loc>https://zeroexif.com/blog/osint-metadata-what-a-stranger-can-read-in-your-files</loc><lastmod>2026-12-22T11:47:38.539Z</lastmod><image:image><image:loc>https://i.ibb.co.com/wF8sG6qg/osint-metadata-Zero-Exif.jpg</image:loc></image:image></url>
+  <url><loc>https://zeroexif.com/blog/how-to-remove-hidden-data-from-files-before-sharing</loc><lastmod>2026-12-22T11:18:54.605Z</lastmod><image:image><image:loc>https://i.ibb.co.com/PZTzC7V4/remove-hidden-data-zeroexif.png</image:loc></image:image></url>
 </urlset>

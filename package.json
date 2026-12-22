@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build:engine": "node scripts/build-engine.mjs",
-    "build:auth": "node scripts/build-auth.mjs"
+    "build:auth": "node scripts/build-auth.mjs",
+    "update-site": "node scripts/generate-blog-html.mjs && firebase deploy --only hosting"
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "^5.3.1",
@@ -15,6 +16,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
-    "firebase-admin": "^14.6.0"
+    "firebase-admin": "^14.6.0",
+    "sanitize-html": "^2.19.0"
   }
 }

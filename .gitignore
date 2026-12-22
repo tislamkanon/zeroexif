@@ -9,3 +9,4 @@ firebase-config.js
 .env
 *.zip
 .blog-pending.json
+public/js/blog-config.js

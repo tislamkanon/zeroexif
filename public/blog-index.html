@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog | ZeroExif: Guides on File Metadata</title>
+  <meta name="description" content="Guides on file metadata, what your photos, PDFs and documents reveal, and how to remove it before you share them.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFBF2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://zeroexif.com/blog">
+  <link rel="alternate" type="application/rss+xml" title="ZeroExif Blog" href="/blog/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ZeroExif">
+  <meta property="og:title" content="Blog | ZeroExif: Guides on File Metadata">
+  <meta property="og:description" content="Guides on file metadata, what your photos, PDFs and documents reveal, and how to remove it before you share them.">
+  <meta property="og:url" content="https://zeroexif.com/blog">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Blog | ZeroExif: Guides on File Metadata">
+  <meta name="twitter:description" content="Guides on file metadata, what your photos, PDFs and documents reveal, and how to remove it before you share them.">
+  <link rel="icon" href="data:,">
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+          if (localStorage.getItem("zx-auth") === "1") document.documentElement.dataset.auth = "1";
+        } catch (e) {}
+      })();
+    </script>
+
+  <link rel="preload" href="/assets/fonts/nunito-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"ZeroExif Blog","url":"https://zeroexif.com/blog","description":"Guides on file metadata and how to remove it before you share.","isPartOf":{"@type":"WebSite","name":"ZeroExif","url":"https://zeroexif.com"}}</script>
+  <!--ZX:LINKS--><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://zeroexif.com/blog/osint-metadata-what-a-stranger-can-read-in-your-files","name":"OSINT Metadata: What a Stranger Can Read in Your Files"},{"@type":"ListItem","position":2,"url":"https://zeroexif.com/blog/how-to-remove-hidden-data-from-files-before-sharing","name":"How to Remove Hidden Data From Files Before Sharing"}]}</script><!--/ZX:LINKS-->
+</head>
+<body>
+  <div class="shell">
+    <div class="container">
+
+      <!-- NAVBAR -->
+      <header class="site-header">
+        <nav class="nav" aria-label="Main">
+          <a href="/" class="brand type-fluid type-h1" aria-label="ZeroExif home">
+            <span class="logo" aria-hidden="true"></span>
+          </a>
+          <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-ghost btn-icon-lg theme-btn" type="button" aria-label="Toggle theme" data-tip="Toggle theme">
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <span class="sr-only">Toggle theme</span>
+            </button>
+            <div class="auth-out">
+            <button id="auth-signin" type="button" class="btn btn-link type-fluid type-button">Sign in</button>
+            <button id="auth-signup" type="button" class="btn btn-default type-fluid type-button">Sign up</button>
+          </div>
+          <div class="auth-in">
+            <button id="auth-profile" type="button" class="btn btn-ghost btn-icon-lg" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+          </div>
+          </div>
+        </nav>
+      </header>
+
+      <!-- MAIN -->
+      <main>
+        <div class="blog">
+          <section class="blog-hero">
+            <h1 class="type-fluid type-hero">The ZeroExif blog: guides on file metadata and how to remove it before you share.</h1>
+            <p class="chip chip-count" id="post-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="currentColor" fill-opacity=".14"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span><span id="count-num"><!--ZX:COUNT-->2<!--/ZX:COUNT--></span> <span id="count-label">posts</span></span></p>
+          </section>
+          <div class="rule"></div>
+
+          <div class="blog-toolbar">
+            <form class="search" id="search-form" role="search">
+              <label class="sr-only" for="q">Search posts by title or keyword</label>
+              <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="currentColor" fill-opacity=".14"/><path d="m20 20-3.6-3.6"/></svg>
+              <input id="q" type="search" name="q" placeholder="Search by title or keyword" autocomplete="off" maxlength="80" enterkeyhint="search">
+              <button id="q-clear" class="search-clear" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </form>
+            <ul class="info-chips">
+              <li class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>New posts weekly</li>
+              <li class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1" fill="currentColor" fill-opacity=".14"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>Free resources</li>
+            </ul>
+          </div>
+
+          <p id="result-note" class="type-fluid type-body-sm muted" role="status" hidden></p>
+          <!--ZX:GRID--><ul class="post-grid" id="grid" aria-live="polite"><li><a class="post-card" href="/blog/osint-metadata-what-a-stranger-can-read-in-your-files"><img class="post-card-img" src="https://i.ibb.co.com/wF8sG6qg/osint-metadata-Zero-Exif.jpg" alt="OSINT Metadata: What a Stranger Can Read in Your Files" width="1200" height="630" loading="eager" fetchpriority="high"><div class="post-card-body"><h2 class="post-card-title">OSINT Metadata: What a Stranger Can Read in Your Files</h2><p class="post-card-excerpt">A file you share can tell a stranger more than you meant to say. Here’s what people can read from photos, PDFs and Word documents, and how to check yours first.</p><p class="meta-line"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-22T11:27:00.000Z">Dec 22, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="CDfxp3pPCisiCJJKjb3R">0</span></span></p></div></a></li><li><a class="post-card" href="/blog/how-to-remove-hidden-data-from-files-before-sharing"><img class="post-card-img" src="https://i.ibb.co.com/PZTzC7V4/remove-hidden-data-zeroexif.png" alt="How to Remove Hidden Data From Files Before Sharing" width="1200" height="630" loading="lazy" decoding="async"><div class="post-card-body"><h2 class="post-card-title">How to Remove Hidden Data From Files Before Sharing</h2><p class="post-card-excerpt">Photos, PDFs, and Word documents can carry names, locations, and old edits you didn’t mean to send. Here’s how to check each file type and clean a copy before you share it.</p><p class="meta-line"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-22T10:57:00.000Z">Dec 22, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="7HEceuiP1Wx08VWWn4GD">2</span></span></p></div></a></li></ul><!--/ZX:GRID-->
+          <!--ZX:STATUS--><p id="status" class="blog-status type-fluid type-body muted" role="status" hidden></p><!--/ZX:STATUS-->
+          <!--ZX:PAGER--><nav class="pager" id="pager" aria-label="Pagination" hidden></nav><!--/ZX:PAGER-->
+          <noscript><p class="type-fluid type-body muted">Search needs JavaScript. You can still browse every page below, or follow new posts with the <a href="/blog/feed.xml" style="text-decoration:underline">RSS feed</a>.</p></noscript>
+        </div>
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="type-fluid type-footer muted">A healthier habit for sharing online.</p>
+        </div>
+      </footer>
+
+      <!-- SIDE NAV (wide screens) -->
+      <aside class="sidenav-d">
+        <div class="sidenav-d-inner">
+          <button id="to-top" type="button" class="btn btn-icon btn-top" aria-label="Scroll to top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          </button>
+          <nav class="sidenav-links" aria-label="Secondary">
+            <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+            <a href="/about" class="type-fluid type-sidenav">About</a>
+            <a href="/blog" class="type-fluid type-sidenav" aria-current="page">Blog</a>
+            <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+            <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+            <div class="copyright">
+              <span class="type-fluid type-legal muted">&copy; <span data-year></span></span>
+              <span class="type-fluid type-legal muted pt-sm">ZeroExif. All rights reserved.</span>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- BOTTOM NAV (small screens) -->
+      <div class="sidenav-m">
+        <div class="copyright">
+          <span class="type-fluid type-legal muted">&copy;<span data-year></span></span>
+          <span class="type-fluid type-legal muted">ZeroExif. All rights reserved.</span>
+        </div>
+        <div class="sidenav-m-links">
+          <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+          <a href="/about" class="type-fluid type-sidenav">About</a>
+          <a href="/blog" class="type-fluid type-sidenav" aria-current="page">Blog</a>
+          <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+          <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Small page script: theme toggle, year, scroll to top (script.js is only for the home page) -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var dark = matchMedia("(prefers-color-scheme: dark)");
+      var isDark = function () { return root.dataset.theme ? root.dataset.theme === "dark" : dark.matches; };
+
+      document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var next = isDark() ? "light" : "dark";
+        var matchesBrowser = (next === "dark") === dark.matches;
+        var override = matchesBrowser ? null : next;
+        try {
+          if (override) localStorage.setItem("theme", override);
+          else localStorage.removeItem("theme");
+        } catch (e) {}
+        if (override) root.dataset.theme = override;
+        else delete root.dataset.theme;
+      });
+
+      document.getElementById("to-top").addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+  <script type="module" src="/assets/js/auth-ui.js"></script>
+  <script type="module" src="/assets/js/blog-index.js"></script>
+</body>
+</html>

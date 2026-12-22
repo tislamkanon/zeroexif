@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OSINT Metadata: What a Stranger Can Read in Your Files | ZeroExif</title>
+  <meta name="description" content="OSINT metadata, file metadata privacy, photo location data, remove metadata, document metadata">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFBF2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://zeroexif.com/blog/osint-metadata-what-a-stranger-can-read-in-your-files">
+  <link rel="alternate" type="application/rss+xml" title="ZeroExif Blog" href="/blog/feed.xml">
+  <meta name="author" content="ZeroExif Team">
+  <meta property="article:published_time" content="2026-12-22T11:27:00.000Z">
+  <meta property="article:modified_time" content="2026-12-22T11:47:38.539Z">
+  <meta property="article:tag" content="OSINT">
+  <meta property="article:tag" content="metadata">
+  <meta property="article:tag" content="online privacy">
+  <meta property="article:tag" content="photo location">
+  <meta property="article:tag" content="PDF privacy">
+  <meta property="article:tag" content="Word documents">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ZeroExif">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="OSINT Metadata: What a Stranger Can Read in Your Files | ZeroExif">
+  <meta property="og:description" content="OSINT metadata, file metadata privacy, photo location data, remove metadata, document metadata">
+  <meta property="og:url" content="https://zeroexif.com/blog/osint-metadata-what-a-stranger-can-read-in-your-files">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OSINT Metadata: What a Stranger Can Read in Your Files | ZeroExif">
+  <meta name="twitter:description" content="OSINT metadata, file metadata privacy, photo location data, remove metadata, document metadata">
+  <meta property="og:image" content="https://i.ibb.co.com/wF8sG6qg/osint-metadata-Zero-Exif.jpg">
+  <meta property="og:image:alt" content="OSINT Metadata: What a Stranger Can Read in Your Files">
+  <meta name="twitter:image" content="https://i.ibb.co.com/wF8sG6qg/osint-metadata-Zero-Exif.jpg">
+  <link rel="icon" href="data:,">
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+          if (localStorage.getItem("zx-auth") === "1") document.documentElement.dataset.auth = "1";
+        } catch (e) {}
+      })();
+    </script>
+
+  <link rel="preload" href="/assets/fonts/nunito-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"OSINT Metadata: What a Stranger Can Read in Your Files","description":"OSINT metadata, file metadata privacy, photo location data, remove metadata, document metadata","url":"https://zeroexif.com/blog/osint-metadata-what-a-stranger-can-read-in-your-files","mainEntityOfPage":"https://zeroexif.com/blog/osint-metadata-what-a-stranger-can-read-in-your-files","inLanguage":"en","wordCount":1077,"keywords":"OSINT, metadata, online privacy, photo location, PDF privacy, Word documents","image":"https://i.ibb.co.com/wF8sG6qg/osint-metadata-Zero-Exif.jpg","datePublished":"2026-12-22T11:27:00.000Z","dateModified":"2026-12-22T11:47:38.539Z","author":{"@type":"Organization","name":"ZeroExif Team"},"publisher":{"@type":"Organization","name":"ZeroExif","url":"https://zeroexif.com"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://zeroexif.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://zeroexif.com/blog"},{"@type":"ListItem","position":3,"name":"OSINT Metadata: What a Stranger Can Read in Your Files","item":"https://zeroexif.com/blog/osint-metadata-what-a-stranger-can-read-in-your-files"}]}</script>
+</head>
+<body>
+  <div class="shell">
+    <div class="container">
+
+      <!-- NAVBAR -->
+      <header class="site-header">
+        <nav class="nav" aria-label="Main">
+          <a href="/" class="brand type-fluid type-h1" aria-label="ZeroExif home">
+            <span class="logo" aria-hidden="true"></span>
+          </a>
+          <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-ghost btn-icon-lg theme-btn" type="button" aria-label="Toggle theme" data-tip="Toggle theme">
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <span class="sr-only">Toggle theme</span>
+            </button>
+            <div class="auth-out">
+            <button id="auth-signin" type="button" class="btn btn-link type-fluid type-button">Sign in</button>
+            <button id="auth-signup" type="button" class="btn btn-default type-fluid type-button">Sign up</button>
+          </div>
+          <div class="auth-in">
+            <button id="auth-profile" type="button" class="btn btn-ghost btn-icon-lg" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+          </div>
+          </div>
+        </nav>
+      </header>
+
+      <!-- MAIN -->
+      <main>
+        <div class="blog">
+          <article class="post" data-post-id="CDfxp3pPCisiCJJKjb3R">
+            <header class="post-head">
+              <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/blog">Blog</a></li><li aria-current="page" title="OSINT Metadata: What a Stranger Can Read in Your Files">OSINT Metadata: What a Stranger Can…</li></ol></nav>
+              <h1 class="post-title">OSINT Metadata: What a Stranger Can Read in Your Files</h1>
+              <p class="meta-line post-meta"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>ZeroExif Team</span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-22T11:27:00.000Z">December 22, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min read</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="CDfxp3pPCisiCJJKjb3R">0</span></span></p>
+            </header>
+            <img class="post-hero" src="https://i.ibb.co.com/wF8sG6qg/osint-metadata-Zero-Exif.jpg" alt="OSINT Metadata: What a Stranger Can Read in Your Files" loading="eager" fetchpriority="high">
+            <nav class="toc" aria-label="Contents"><strong>In this article</strong><ul><li><a href="#osint-metadata-what-a-stranger-can-read-in-your-files">OSINT Metadata: What a Stranger Can Read in Your Files</a></li><li><a href="#what-does-osint-mean">What does OSINT mean?</a></li><li><a href="#what-osint-metadata-can-reveal">What OSINT metadata can reveal</a></li><li><a href="#photos-location-is-the-one-to-check-first">Photos: location is the one to check first</a></li><li><a href="#pdfs-an-old-title-can-travel-along">PDFs: an old title can travel along.</a></li><li><a href="#word-documents-look-beyond-the-author-field">Word documents: look beyond the author field.</a></li><li><a href="#how-to-check-your-files-before-sharing">How to check your files before sharing</a></li><li><a href="#protect-yourself-beyond-the-file">Protect yourself beyond the file.</a></li><li><a href="#a-short-checklist">A short checklist</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+            <div class="post-body"><h2 id="osint-metadata-what-a-stranger-can-read-in-your-files">OSINT Metadata: What a Stranger Can Read in Your Files</h2><p>OSINT metadata is the hidden information in publicly available files that someone can collect and piece together. A shared photo, PDF, or Word document may reveal a place, a person’s name, a date, or the software used to make it.</p><p>You can lower the risk before you send anything. Make a copy, look inside it, remove what you don’t want to share, and check the result. <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/">ZeroExif lets you view and remove file metadata</a> in your browser without uploading the file.</p><h2 id="what-does-osint-mean">What does OSINT mean?</h2><p>OSINT stands for open-source intelligence. IBM describes it as <a target="_blank" rel="noopener noreferrer" href="https://www.ibm.com/think/topics/osint">gathering and analyzing publicly available information</a> to answer questions or make decisions.</p><p>People use it for legitimate work, including security checks, journalism, and academic research. IBM also notes that criminals use these methods to find targets and prepare phishing attempts.</p><p>Files are one possible source among many. Social profiles, public records, news reports, and websites can add more pieces.</p><h2 id="what-osint-metadata-can-reveal">What OSINT metadata can reveal</h2><p>One detail may mean little on its own. Put next to a public profile or an online listing, it can say much more.</p><table><tbody><tr><th colspan="1" rowspan="1"><p>Detail in a file</p></th><th colspan="1" rowspan="1"><p>What someone might learn</p></th><th colspan="1" rowspan="1"><p>Where to look  </p></th></tr><tr><td colspan="1" rowspan="1"><p> Location</p></td><td colspan="1" rowspan="1"><p> Where a photo was taken</p></td><td colspan="1" rowspan="1"><p> JPG photo properties</p></td></tr><tr><td colspan="1" rowspan="1"><p> Author or owner</p></td><td colspan="1" rowspan="1"><p> A person’s or company’s name    </p></td><td colspan="1" rowspan="1"><p> PDF and Word properties      </p></td></tr><tr><td colspan="1" rowspan="1"><p> Date and time</p></td><td colspan="1" rowspan="1"><p> When something was made or changed</p></td><td colspan="1" rowspan="1"><p> Photos and documents</p></td></tr><tr><td colspan="1" rowspan="1"><p> Device or software</p></td><td colspan="1" rowspan="1"><p> The phone, camera, or app used</p></td><td colspan="1" rowspan="1"><p> Photos and documents</p></td></tr><tr><td colspan="1" rowspan="1"><p> Comments and edits   </p></td><td colspan="1" rowspan="1"><p> Who worked on a draft, and what changed?    </p></td><td colspan="1" rowspan="1"><p> Word documents</p></td></tr></tbody></table><p>Not every file has these details. Metadata can also be wrong or out of date, so it’s a clue and not proof.</p><p>Picture a small business owner who emails a quote made from an old client’s document. The old title or author may still be inside. A parent who sends an original photo could also send the place where it was taken. These are examples, not reports of real cases.</p><h2 id="photos-location-is-the-one-to-check-first">Photos: location is the one to check first</h2><p>Phones can store map coordinates in pictures. Apple says people who receive photos with location metadata <a target="_blank" rel="noopener noreferrer" href="https://support.apple.com/en-au/guide/personal-safety/ips0d7a5df82">may be able to learn where they were taken</a>.</p><p>On an iPhone, select a photo, tap Share, then <strong>Options</strong>, and turn off <strong>Location</strong> before sending it.</p><p>That setting deals with the location for that share. Inspect the file if you also care about device or time details.</p><p>Look at the picture itself too. House numbers, school uniforms, name badges, and screens can identify you even when the metadata is gone.</p><h2 id="pdfs-an-old-title-can-travel-along">PDFs: an old title can travel along.</h2><p>A PDF has properties such as a title, separate from its filename. Some viewers can <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF18.html">display the document title</a> in the window bar or tab.</p><p>Check the title, author, subject, and keywords. Acrobat users can <a target="_blank" rel="noopener noreferrer" href="https://www.adobe.com/acrobat/hub/remove-metadata-pdf.html">edit or delete PDF properties</a>, though file permissions may block changes.</p><p>Metadata removal doesn’t redact a page. If an address or account number is visible in the PDF, you’ll need to redact it with a tool made for that job.</p><h2 id="word-documents-look-beyond-the-author-field">Word documents: look beyond the author field.</h2><p>Word files can hold comments, tracked changes, hidden text, and personal details. Microsoft’s <a target="_blank" rel="noopener noreferrer" href="https://support.microsoft.com/en-us/office/collab-files/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks">Document Inspector</a> can help you find them.</p><p>In Word for Windows:</p><ol><li>Save a copy of the document.</li><li>Open the copy and select <strong>File</strong>, then <strong>Info</strong>.</li><li>Choose <strong>Check for Issues</strong>, then <strong>Inspect Document</strong>.</li><li>Select <strong>Inspect</strong> and review what it finds.</li><li>Choose <strong>Remove All</strong> for content you don’t want to share.</li></ol><p>Use a copy because you may not be able to restore removed data. Read the document afterward, since no automatic check catches everything.</p><h2 id="how-to-check-your-files-before-sharing">How to check your files before sharing</h2><p>For JPG, PDF, and DOCX files, this routine takes care of the metadata side:</p><ol><li>Add your file to <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/">ZeroExif’s metadata viewer and remover</a>.</li><li>Select <strong>View Metadata</strong>. Start with location and identity details.</li><li>Select <strong>Remove metadata</strong>.</li><li>Download the cleaned copy.</li><li>Read the report to see whether anything remains.</li></ol><p>For Word files, run Document Inspector first to deal with comments and tracked changes.</p><p>ZeroExif doesn’t require an account for cleaning. You can add up to 10 files at once, with a limit of 100 MB each and 500 MB in total. The <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/how-it-works">step-by-step guide</a> lists other supported formats.</p><p>The viewer checks certain fields, not every possible one. Some items can remain after cleaning, and a result with nothing found doesn’t prove a file is empty. You can <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/about">read what the tool does and doesn’t promise</a>.</p><p>Also check the filename. ZeroExif adds _cleaned to it but keeps the original words, so rename a file that includes a client, street, or person.</p><h2 id="protect-yourself-beyond-the-file">Protect yourself beyond the file.</h2><p>Cleaning metadata can’t erase what’s already public. It also doesn’t hide your internet address, stop website tracking, or remove posts from other people’s accounts.</p><p>Search your own name, username, and business name now and then. Note which results connect your home, work, and family.</p><p>Review old public posts and profiles. Remove details you no longer want there, or limit who can see them. Someone may already have saved a copy, so deleting a post isn’t a full reset.</p><p>Be careful with messages that use personal details to sound familiar. Contact the person or company through a route you already trust before sending money or login information.</p><p>If you think someone is stalking or threatening you, don’t delete the evidence. Save the messages and files, and contact local police or a trusted support service.</p><h2 id="a-short-checklist">A short checklist</h2><ul><li>Share a cleaned copy and keep the original private.</li><li>Check the filename and the metadata.</li><li>Remove Word comments and tracked changes.</li><li>Look for names and addresses in the visible content.</li><li>Think about who could forward the file.</li></ul><h2 id="faq">FAQ</h2><h3>Is OSINT legal?</h3><p>It depends on where you are and what someone does with the information. Public availability doesn’t make harassment or misuse acceptable. Ask a qualified lawyer about a specific case.</p><h3>Can someone find my location from a photo?</h3><p>Yes, if the file they receive still contains location data. Visible landmarks can also give clues, even without metadata.</p><h3>Does taking a screenshot solve the problem?</h3><p>Don’t rely on it. A screenshot still shows any private details on screen, and it’s a new file you should check.</p><h3>Does removing metadata make me anonymous?</h3><p>No. It removes information from a file. Your visible content, account, and online activity can still identify you.</p><p>Before your next file goes out, <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/">check what’s inside it with ZeroExif</a>.</p></div>
+            <ul class="tag-list"><li>OSINT</li><li>metadata</li><li>online privacy</li><li>photo location</li><li>PDF privacy</li><li>Word documents</li></ul>
+            <div class="post-share"><span class="post-share-label">Share</span><a class="post-share-btn" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fzeroexif.com%2Fblog%2Fosint-metadata-what-a-stranger-can-read-in-your-files&amp;text=OSINT%20Metadata%3A%20What%20a%20Stranger%20Can%20Read%20in%20Your%20Files" target="_blank" rel="noopener noreferrer" aria-label="Share on X" title="Share on X"><svg class="post-share-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg></a><a class="post-share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fzeroexif.com%2Fblog%2Fosint-metadata-what-a-stranger-can-read-in-your-files" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg class="post-share-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg></a><a class="post-share-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fzeroexif.com%2Fblog%2Fosint-metadata-what-a-stranger-can-read-in-your-files" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" title="Share on Facebook"><svg class="post-share-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg></a></div>
+            <div class="post-cta"><p>See what your own files reveal.</p><a href="/" class="btn btn-default type-fluid type-button">Open ZeroExif</a></div>
+          </article>
+          <section class="related" aria-labelledby="related-title"><div class="rule"></div><h2 id="related-title" class="type-fluid type-h2">Related posts</h2><ul class="post-grid"><li><a class="post-card" href="/blog/how-to-remove-hidden-data-from-files-before-sharing"><img class="post-card-img" src="https://i.ibb.co.com/PZTzC7V4/remove-hidden-data-zeroexif.png" alt="How to Remove Hidden Data From Files Before Sharing" loading="lazy" decoding="async"><div class="post-card-body"><h3 class="post-card-title">How to Remove Hidden Data From Files Before Sharing</h3><p class="meta-line"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-22T10:57:00.000Z">Dec 22, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="7HEceuiP1Wx08VWWn4GD">2</span></span></p></div></a></li></ul></section>
+        </div>
+      </main>
+
+      <!-- FOOTER, SIDE NAV, BOTTOM NAV -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="type-fluid type-footer muted">A healthier habit for sharing online.</p>
+        </div>
+      </footer>
+
+      <aside class="sidenav-d">
+        <div class="sidenav-d-inner">
+          <button id="to-top" type="button" class="btn btn-icon btn-top" aria-label="Scroll to top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          </button>
+          <nav class="sidenav-links" aria-label="Secondary">
+            <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+            <a href="/about" class="type-fluid type-sidenav">About</a>
+            <a href="/blog" class="type-fluid type-sidenav">Blog</a>
+            <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+            <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+            <div class="copyright">
+              <span class="type-fluid type-legal muted">&copy; <span data-year></span></span>
+              <span class="type-fluid type-legal muted pt-sm">ZeroExif. All rights reserved.</span>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="sidenav-m">
+        <div class="copyright">
+          <span class="type-fluid type-legal muted">&copy;<span data-year></span></span>
+          <span class="type-fluid type-legal muted">ZeroExif. All rights reserved.</span>
+        </div>
+        <div class="sidenav-m-links">
+          <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+            <a href="/about" class="type-fluid type-sidenav">About</a>
+            <a href="/blog" class="type-fluid type-sidenav">Blog</a>
+            <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+            <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var dark = matchMedia("(prefers-color-scheme: dark)");
+      var isDark = function () { return root.dataset.theme ? root.dataset.theme === "dark" : dark.matches; };
+      document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var next = isDark() ? "light" : "dark";
+        var override = ((next === "dark") === dark.matches) ? null : next;
+        try { if (override) localStorage.setItem("theme", override); else localStorage.removeItem("theme"); } catch (e) {}
+        if (override) root.dataset.theme = override; else delete root.dataset.theme;
+      });
+      document.getElementById("to-top").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    })();
+  </script>
+  <script type="module" src="/assets/js/auth-ui.js"></script>
+  <script type="module" src="/assets/js/blog-views.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Remove Hidden Data From Files Before Sharing | ZeroExif</title>
+  <meta name="description" content="remove hidden data from files, remove metadata before sharing, remove EXIF from JPG, remove PDF metadata, remove DOCX metadata">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFBF2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://zeroexif.com/blog/how-to-remove-hidden-data-from-files-before-sharing">
+  <link rel="alternate" type="application/rss+xml" title="ZeroExif Blog" href="/blog/feed.xml">
+  <meta name="author" content="ZeroExif Team">
+  <meta property="article:published_time" content="2026-12-22T10:57:00.000Z">
+  <meta property="article:modified_time" content="2026-12-22T11:18:54.605Z">
+  <meta property="article:tag" content="metadata removal">
+  <meta property="article:tag" content="file privacy">
+  <meta property="article:tag" content="EXIF">
+  <meta property="article:tag" content="PDF privacy">
+  <meta property="article:tag" content="Word documents">
+  <meta property="article:tag" content="photo location">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ZeroExif">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="How to Remove Hidden Data From Files Before Sharing | ZeroExif">
+  <meta property="og:description" content="remove hidden data from files, remove metadata before sharing, remove EXIF from JPG, remove PDF metadata, remove DOCX metadata">
+  <meta property="og:url" content="https://zeroexif.com/blog/how-to-remove-hidden-data-from-files-before-sharing">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Remove Hidden Data From Files Before Sharing | ZeroExif">
+  <meta name="twitter:description" content="remove hidden data from files, remove metadata before sharing, remove EXIF from JPG, remove PDF metadata, remove DOCX metadata">
+  <meta property="og:image" content="https://i.ibb.co.com/PZTzC7V4/remove-hidden-data-zeroexif.png">
+  <meta property="og:image:alt" content="How to Remove Hidden Data From Files Before Sharing">
+  <meta name="twitter:image" content="https://i.ibb.co.com/PZTzC7V4/remove-hidden-data-zeroexif.png">
+  <link rel="icon" href="data:,">
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+          if (localStorage.getItem("zx-auth") === "1") document.documentElement.dataset.auth = "1";
+        } catch (e) {}
+      })();
+    </script>
+
+  <link rel="preload" href="/assets/fonts/nunito-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How to Remove Hidden Data From Files Before Sharing","description":"remove hidden data from files, remove metadata before sharing, remove EXIF from JPG, remove PDF metadata, remove DOCX metadata","url":"https://zeroexif.com/blog/how-to-remove-hidden-data-from-files-before-sharing","mainEntityOfPage":"https://zeroexif.com/blog/how-to-remove-hidden-data-from-files-before-sharing","inLanguage":"en","wordCount":1234,"keywords":"metadata removal, file privacy, EXIF, PDF privacy, Word documents, photo location","image":"https://i.ibb.co.com/PZTzC7V4/remove-hidden-data-zeroexif.png","datePublished":"2026-12-22T10:57:00.000Z","dateModified":"2026-12-22T11:18:54.605Z","author":{"@type":"Organization","name":"ZeroExif Team"},"publisher":{"@type":"Organization","name":"ZeroExif","url":"https://zeroexif.com"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://zeroexif.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://zeroexif.com/blog"},{"@type":"ListItem","position":3,"name":"How to Remove Hidden Data From Files Before Sharing","item":"https://zeroexif.com/blog/how-to-remove-hidden-data-from-files-before-sharing"}]}</script>
+</head>
+<body>
+  <div class="shell">
+    <div class="container">
+
+      <!-- NAVBAR -->
+      <header class="site-header">
+        <nav class="nav" aria-label="Main">
+          <a href="/" class="brand type-fluid type-h1" aria-label="ZeroExif home">
+            <span class="logo" aria-hidden="true"></span>
+          </a>
+          <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-ghost btn-icon-lg theme-btn" type="button" aria-label="Toggle theme" data-tip="Toggle theme">
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <span class="sr-only">Toggle theme</span>
+            </button>
+            <div class="auth-out">
+            <button id="auth-signin" type="button" class="btn btn-link type-fluid type-button">Sign in</button>
+            <button id="auth-signup" type="button" class="btn btn-default type-fluid type-button">Sign up</button>
+          </div>
+          <div class="auth-in">
+            <button id="auth-profile" type="button" class="btn btn-ghost btn-icon-lg" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+          </div>
+          </div>
+        </nav>
+      </header>
+
+      <!-- MAIN -->
+      <main>
+        <div class="blog">
+          <article class="post" data-post-id="7HEceuiP1Wx08VWWn4GD">
+            <header class="post-head">
+              <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/blog">Blog</a></li><li aria-current="page" title="How to Remove Hidden Data From Files Before Sharing">How to Remove Hidden Data From Files…</li></ol></nav>
+              <h1 class="post-title">How to Remove Hidden Data From Files Before Sharing</h1>
+              <p class="meta-line post-meta"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>ZeroExif Team</span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-22T10:57:00.000Z">December 22, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min read</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="7HEceuiP1Wx08VWWn4GD">2</span></span></p>
+            </header>
+            <img class="post-hero" src="https://i.ibb.co.com/PZTzC7V4/remove-hidden-data-zeroexif.png" alt="How to Remove Hidden Data From Files Before Sharing" loading="eager" fetchpriority="high">
+            <nav class="toc" aria-label="Contents"><strong>In this article</strong><ul><li><a href="#how-to-remove-hidden-data-from-files-before-you-share-them">How to Remove Hidden Data From Files Before You Share Them</a></li><li><a href="#what-hidden-data-can-a-file-carry">What hidden data can a file carry?</a></li><li><a href="#how-to-remove-hidden-data-from-files-with-zeroexif">How to remove hidden data from files with ZeroExif</a></li><li><a href="#jpg-photos-check-the-location-first">JPG photos: check the location first.</a></li><li><a href="#pdf-files-look-at-the-title-and-author">PDF files: look at the title and author.</a></li><li><a href="#word-documents-clear-comments-and-edits-too">Word documents: clear comments and edits too</a></li><li><a href="#saving-word-as-pdf-clean-before-and-after">Saving Word as PDF: clean before and after</a></li><li><a href="#a-quick-check-before-you-press-send">A quick check before you press send</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+            <div class="post-body"><h2 id="how-to-remove-hidden-data-from-files-before-you-share-them">How to Remove Hidden Data From Files Before You Share Them</h2><p>To remove hidden data from files, make a copy, check what’s inside it, clear the metadata, and check the copy again. For Word documents, you should also delete comments and tracked changes in Word itself.</p><p>You can view and remove targeted metadata from JPG, PDF, and DOCX files with <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/">ZeroExif’s free in-browser metadata remover</a>. Your files aren’t uploaded, and you don’t need an account to clean them.</p><p>One limit matters from the start: removing metadata doesn’t change what’s visible. A street sign in a photo or a phone number on a page stays there until you crop or edit it out.</p><h2 id="what-hidden-data-can-a-file-carry">What hidden data can a file carry?</h2><p>Metadata is information stored inside a file, separate from the picture or text you usually look at. What a file holds depends on the device and app that made it.</p><table><tbody><tr><th colspan="1" rowspan="1"><p>File type</p></th><th colspan="1" rowspan="1"><p>What it may include</p></th><th colspan="1" rowspan="1"><p>Check before sharing</p></th></tr><tr><td colspan="1" rowspan="1"><p>JPG photo</p></td><td colspan="1" rowspan="1"><p>Location, camera or phone details, capture time</p></td><td colspan="1" rowspan="1"><p>Item photos, pictures of children, photos taken at home</p></td></tr><tr><td colspan="1" rowspan="1"><p>PDF</p></td><td colspan="1" rowspan="1"><p>Author, title, software, dates</p></td><td colspan="1" rowspan="1"><p>Quotes, invoices, reports, forms</p></td></tr><tr><td colspan="1" rowspan="1"><p>DOCX</p></td><td colspan="1" rowspan="1"><p>Author, last person to save it, comments, tracked changes</p></td><td colspan="1" rowspan="1"><p>Drafts, contracts, shared proposals</p></td></tr></tbody></table><p>You won’t find every item in every file. An empty field is possible, so check the actual copy you plan to send.</p><h2 id="how-to-remove-hidden-data-from-files-with-zeroexif">How to remove hidden data from files with ZeroExif</h2><p>These steps work for JPG, PDF and DOCX files. ZeroExif’s <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/how-it-works">How It Works page</a> lists the other supported formats too.</p><ol><li>Open the tool and drag in your files, or click to choose them.</li><li>Press <strong>View Metadata</strong> next to a file. Look closely at location and identity fields.</li><li>Press <strong>Remove metadata</strong>.</li><li>Download the clean copy. Several files arrive together in one ZIP.</li><li>Read the report on the cleaned copy, which lists anything the inspector still finds.</li></ol><p>You can add up to 10 files at once. Each can be up to 100 MB, with a total limit of 500 MB.</p><p>Cleaned files get _cleaned_ added to their names, and your originals stay as they were. The rest of the filename doesn’t change. If it includes a client’s name or your street, rename the file yourself.</p><p>The tool removes specific fields for each format, not every possible trace. Some items can remain, and the inspector only lists the fields it checks. <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/about">ZeroExif explains these limits</a> openly.</p><h2 id="jpg-photos-check-the-location-first">JPG photos: check the location first.</h2><p>When a phone camera has access to location services, it can save coordinates in each photo. Apple warns that people who receive such a photo <a target="_blank" rel="noopener noreferrer" href="https://support.apple.com/en-au/guide/personal-safety/ips0d7a5df82">may be able to learn where you took it</a>.</p><p>Think about where your pictures come from. A photo of a sofa for sale was probably taken in your living room. A picture of your child may have been taken at home or near school.</p><p>ZeroExif cleans JPG files without re-encoding them, so the picture itself stays the same.</p><h3>Turn location off on an iPhone.</h3><p>You can leave the location out for one share. Select the photo, tap the Share button, tap <strong>Options,</strong> and turn off <strong>Location</strong>.</p><p>To remove it from a photo in your library, Apple’s steps are to open the photo, tap the More button, choose <strong>Adjust Info</strong>, then <strong>Adjust Location</strong>, then <strong>No Location</strong>.</p><p>To stop the camera from collecting it at all, go to <strong>Settings</strong>, <strong>Privacy &amp; Security</strong>, <strong>Location Services, and</strong> <strong>Camera</strong>, and choose <strong>Never</strong>. This affects future photos, so check older ones separately.</p><p>These options deal with location. Other details can still be in the file, so inspect it if they matter to you.</p><h2 id="pdf-files-look-at-the-title-and-author">PDF files: look at the title and author.</h2><p>A PDF can have a title that’s different from its filename. Some viewers can <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF18.html">show that title in the window bar or tab</a>. That’s how an old project name can appear even after you’ve renamed the file.</p><p>Open your PDF and look at its document properties. Check the title, author, and subject for anything private or out of date.</p><p>If you use Acrobat, Adobe says you can <a target="_blank" rel="noopener noreferrer" href="https://www.adobe.com/acrobat/hub/remove-metadata-pdf.html">edit or delete these properties</a> through Document Properties, then save the file. Permissions on some PDFs can block changes.</p><p>If you don’t have Acrobat, drop the PDF into ZeroExif and view its metadata before removing it.</p><p>A good title can help people who use screen readers identify a document. If you’re publishing a PDF for the public, you may want to replace a bad title with a clear one instead of leaving it blank.</p><h2 id="word-documents-clear-comments-and-edits-too">Word documents: clear comments and edits too</h2><p>A DOCX file can hold more than basic properties. Microsoft lists comments, tracked changes, hidden text, and the names of people among the <a target="_blank" rel="noopener noreferrer" href="https://support.microsoft.com/en-us/office/collab-files/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks">information Word documents can contain</a>.</p><p>Word for Word has a built-in checker called Document Inspector. Use it on a copy, because you might not be able to restore what it removes.</p><ol><li>Save a copy of your document under a new name.</li><li>In the copy, select <strong>File</strong>, then <strong>Info</strong>.</li><li>Select <strong>Check for Issues</strong>, then <strong>Inspect Document</strong>.</li><li>Choose the content types you want to check and select <strong>Inspect</strong>.</li><li>Review the results, then select <strong>Remove All</strong> next to anything you don’t want to share.</li></ol><p>Read the results before you remove them. You might want to keep your headers, footers, or watermark.</p><p>The checker has limits. For example, Microsoft says it can’t detect white text on a white background as hidden text. Scroll through the document and review it yourself.</p><p>After this step, you can run the copy through ZeroExif to view and clear the metadata fields it supports. Don’t rely on a metadata remover alone for comments or tracked changes.</p><h2 id="saving-word-as-pdf-clean-before-and-after">Saving Word as PDF: clean before and after</h2><p>Converting a document doesn’t guarantee a clean file. Word’s PDF options include a document properties setting that <a target="_blank" rel="noopener noreferrer" href="https://esail.tamu.edu/faculty-tutorials/accessibility/accessibility-series/convert-word-document-into-accessible-pdf/">carries over details such as the title and author</a>.</p><p>Clean your Word copy first, then export it. Open the new PDF and check its properties before you attach it to an email or post it online.</p><p>Also read through the PDF page by page. Make sure no comments or markup appear in the exported version.</p><h2 id="a-quick-check-before-you-press-send">A quick check before you press send</h2><p>Use this list on the exact file you’re about to share:</p><ul><li>The filename contains nothing private.</li><li>The metadata viewer shows no location or names you meant to remove.</li><li>Comments and tracked changes are gone from Word documents.</li><li>The visible page or picture doesn’t reveal an address, account detail, or face you meant to hide.</li><li>You’re attaching the cleaned copy, not the original.</li></ul><p>Keep the original somewhere private. You may need its dates or edit history later.</p><h2 id="faq">FAQ</h2><h3>Does renaming a file remove its metadata?</h3><p>Don’t count on it. A filename and the properties inside a document are separate things. Rename the file, then check its metadata too.</p><h3>Does turning off iPhone location clean old photos?</h3><p>Changing the camera setting stops future collection. Review older photos and remove the location from them before sharing.</p><h3>Can a PDF still contain my name?</h3><p>Yes. Check the author and other properties. Your name may also appear on a page, whose metadata removal won’t change.</p><h3>Are my files uploaded when I use ZeroExif?</h3><p>No. ZeroExif processes files inside your browser. It doesn’t receive the files or their names.</p><p>Pick the file you’re about to send and <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/">check its metadata with ZeroExif</a> before it leaves your device.</p></div>
+            <ul class="tag-list"><li>metadata removal</li><li>file privacy</li><li>EXIF</li><li>PDF privacy</li><li>Word documents</li><li>photo location</li></ul>
+            <div class="post-share"><span class="post-share-label">Share</span><a class="post-share-btn" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fzeroexif.com%2Fblog%2Fhow-to-remove-hidden-data-from-files-before-sharing&amp;text=How%20to%20Remove%20Hidden%20Data%20From%20Files%20Before%20Sharing" target="_blank" rel="noopener noreferrer" aria-label="Share on X" title="Share on X"><svg class="post-share-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg></a><a class="post-share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fzeroexif.com%2Fblog%2Fhow-to-remove-hidden-data-from-files-before-sharing" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg class="post-share-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg></a><a class="post-share-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fzeroexif.com%2Fblog%2Fhow-to-remove-hidden-data-from-files-before-sharing" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" title="Share on Facebook"><svg class="post-share-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg></a></div>
+            <div class="post-cta"><p>See what your own files reveal.</p><a href="/" class="btn btn-default type-fluid type-button">Open ZeroExif</a></div>
+          </article>
+          <section class="related" aria-labelledby="related-title"><div class="rule"></div><h2 id="related-title" class="type-fluid type-h2">Related posts</h2><ul class="post-grid"><li><a class="post-card" href="/blog/osint-metadata-what-a-stranger-can-read-in-your-files"><img class="post-card-img" src="https://i.ibb.co.com/wF8sG6qg/osint-metadata-Zero-Exif.jpg" alt="OSINT Metadata: What a Stranger Can Read in Your Files" loading="lazy" decoding="async"><div class="post-card-body"><h3 class="post-card-title">OSINT Metadata: What a Stranger Can Read in Your Files</h3><p class="meta-line"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-22T11:27:00.000Z">Dec 22, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="CDfxp3pPCisiCJJKjb3R">0</span></span></p></div></a></li></ul></section>
+        </div>
+      </main>
+
+      <!-- FOOTER, SIDE NAV, BOTTOM NAV -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="type-fluid type-footer muted">A healthier habit for sharing online.</p>
+        </div>
+      </footer>
+
+      <aside class="sidenav-d">
+        <div class="sidenav-d-inner">
+          <button id="to-top" type="button" class="btn btn-icon btn-top" aria-label="Scroll to top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          </button>
+          <nav class="sidenav-links" aria-label="Secondary">
+            <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+            <a href="/about" class="type-fluid type-sidenav">About</a>
+            <a href="/blog" class="type-fluid type-sidenav">Blog</a>
+            <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+            <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+            <div class="copyright">
+              <span class="type-fluid type-legal muted">&copy; <span data-year></span></span>
+              <span class="type-fluid type-legal muted pt-sm">ZeroExif. All rights reserved.</span>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="sidenav-m">
+        <div class="copyright">
+          <span class="type-fluid type-legal muted">&copy;<span data-year></span></span>
+          <span class="type-fluid type-legal muted">ZeroExif. All rights reserved.</span>
+        </div>
+        <div class="sidenav-m-links">
+          <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+            <a href="/about" class="type-fluid type-sidenav">About</a>
+            <a href="/blog" class="type-fluid type-sidenav">Blog</a>
+            <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+            <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var dark = matchMedia("(prefers-color-scheme: dark)");
+      var isDark = function () { return root.dataset.theme ? root.dataset.theme === "dark" : dark.matches; };
+      document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var next = isDark() ? "light" : "dark";
+        var override = ((next === "dark") === dark.matches) ? null : next;
+        try { if (override) localStorage.setItem("theme", override); else localStorage.removeItem("theme"); } catch (e) {}
+        if (override) root.dataset.theme = override; else delete root.dataset.theme;
+      });
+      document.getElementById("to-top").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    })();
+  </script>
+  <script type="module" src="/assets/js/auth-ui.js"></script>
+  <script type="module" src="/assets/js/blog-views.js"></script>
+</body>
+</html>

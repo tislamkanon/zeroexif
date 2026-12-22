@@ -259,3 +259,10 @@
 
 /* Links inside a checkbox label (age and terms confirmation) */
 .check a { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 24rem) {
+  .nav { gap: var(--space-md); }
+  .brand.type-h1 { --min: 18; --max: 22; }
+  .nav-actions { gap: 0; }
+  .auth-out .btn { padding-inline: 0.5rem; }
+}
