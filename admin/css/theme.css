@@ -95,5 +95,5 @@ img.avatar{object-fit:cover}.photo{display:flex;align-items:center;gap:16px;marg
 .meter line{animation:tick .4s ease-out both}@keyframes tick{from{opacity:0}}
 /* Notifications */
 .menu>div#note-list{max-height:420px;overflow-y:auto;overscroll-behavior:contain}#note-list header{gap:4px}#note-list header b{flex:1}
-#note-list p{border-bottom:1px solid var(--border-color);border-radius:0}#note-list p:last-child{border:0}
+#note-list p{border-bottom:1px solid var(--border-color);border-radius:18px}#note-list p:last-child{border:0}
 .task .dd{flex:none}
