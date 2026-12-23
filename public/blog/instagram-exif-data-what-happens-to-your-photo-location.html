@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instagram EXIF Data: What Happens to Your Photo Location | ZeroExif</title>
+  <meta name="description" content="Instagram EXIF data, does Instagram remove metadata, Instagram photo location, remove EXIF before posting">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFBF2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://zeroexif.com/blog/instagram-exif-data-what-happens-to-your-photo-location">
+  <link rel="alternate" type="application/rss+xml" title="ZeroExif Blog" href="/blog/feed.xml">
+  <meta name="author" content="ZeroExif Team">
+  <meta property="article:published_time" content="2026-12-23T03:33:00.000Z">
+  <meta property="article:modified_time" content="2026-12-23T03:46:44.849Z">
+  <meta property="article:tag" content="A phone showing a photo post">
+  <meta property="article:tag" content="with a location pin and camera details separated before the image is shared.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ZeroExif">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Instagram EXIF Data: What Happens to Your Photo Location | ZeroExif">
+  <meta property="og:description" content="Instagram EXIF data, does Instagram remove metadata, Instagram photo location, remove EXIF before posting">
+  <meta property="og:url" content="https://zeroexif.com/blog/instagram-exif-data-what-happens-to-your-photo-location">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Instagram EXIF Data: What Happens to Your Photo Location | ZeroExif">
+  <meta name="twitter:description" content="Instagram EXIF data, does Instagram remove metadata, Instagram photo location, remove EXIF before posting">
+  <meta property="og:image" content="https://i.ibb.co.com/WvwKXvT6/instagram-exif-data-Zero-Exif.jpg">
+  <meta property="og:image:alt" content="Instagram EXIF Data: What Happens to Your Photo Location">
+  <meta name="twitter:image" content="https://i.ibb.co.com/WvwKXvT6/instagram-exif-data-Zero-Exif.jpg">
+  <link rel="icon" href="data:,">
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+          if (localStorage.getItem("zx-auth") === "1") document.documentElement.dataset.auth = "1";
+        } catch (e) {}
+      })();
+    </script>
+
+  <link rel="preload" href="/assets/fonts/nunito-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Instagram EXIF Data: What Happens to Your Photo Location","description":"Instagram EXIF data, does Instagram remove metadata, Instagram photo location, remove EXIF before posting","url":"https://zeroexif.com/blog/instagram-exif-data-what-happens-to-your-photo-location","mainEntityOfPage":"https://zeroexif.com/blog/instagram-exif-data-what-happens-to-your-photo-location","inLanguage":"en","wordCount":1133,"keywords":"A phone showing a photo post, with a location pin and camera details separated before the image is shared.","image":"https://i.ibb.co.com/WvwKXvT6/instagram-exif-data-Zero-Exif.jpg","datePublished":"2026-12-23T03:33:00.000Z","dateModified":"2026-12-23T03:46:44.849Z","author":{"@type":"Organization","name":"ZeroExif Team"},"publisher":{"@type":"Organization","name":"ZeroExif","url":"https://zeroexif.com"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://zeroexif.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://zeroexif.com/blog"},{"@type":"ListItem","position":3,"name":"Instagram EXIF Data: What Happens to Your Photo Location","item":"https://zeroexif.com/blog/instagram-exif-data-what-happens-to-your-photo-location"}]}</script>
+</head>
+<body>
+  <div class="shell">
+    <div class="container">
+
+      <!-- NAVBAR -->
+      <header class="site-header">
+        <nav class="nav" aria-label="Main">
+          <a href="/" class="brand type-fluid type-h1" aria-label="ZeroExif home">
+            <span class="logo" aria-hidden="true"></span>
+          </a>
+          <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-ghost btn-icon-lg theme-btn" type="button" aria-label="Toggle theme" data-tip="Toggle theme">
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <span class="sr-only">Toggle theme</span>
+            </button>
+            <div class="auth-out">
+            <button id="auth-signin" type="button" class="btn btn-link type-fluid type-button">Sign in</button>
+            <button id="auth-signup" type="button" class="btn btn-default type-fluid type-button">Sign up</button>
+          </div>
+          <div class="auth-in">
+            <button id="auth-profile" type="button" class="btn btn-ghost btn-icon-lg" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+          </div>
+          </div>
+        </nav>
+      </header>
+
+      <!-- MAIN -->
+      <main>
+        <div class="blog">
+          <article class="post" data-post-id="lLkXTbmeCVAeU4U2Waqc">
+            <header class="post-head">
+              <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/blog">Blog</a></li><li aria-current="page" title="Instagram EXIF Data: What Happens to Your Photo Location">Instagram EXIF Data: What Happens to…</li></ol></nav>
+              <h1 class="post-title">Instagram EXIF Data: What Happens to Your Photo Location</h1>
+              <p class="meta-line post-meta"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>ZeroExif Team</span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-23T03:33:00.000Z">December 23, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min read</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="lLkXTbmeCVAeU4U2Waqc">8</span></span></p>
+            </header>
+            <img class="post-hero" src="https://i.ibb.co.com/WvwKXvT6/instagram-exif-data-Zero-Exif.jpg" alt="Instagram EXIF Data: What Happens to Your Photo Location" loading="eager" fetchpriority="high">
+            <nav class="toc" aria-label="Contents"><strong>In this article</strong><ul><li><a href="#instagram-exif-data-what-happens-to-your-photo-location">Instagram EXIF Data: What Happens to Your Photo Location</a></li><li><a href="#what-is-exif-data">What is EXIF data?</a></li><li><a href="#does-instagram-exif-data-appear-in-a-published-post">Does Instagram EXIF data appear in a published post?</a></li><li><a href="#hidden-from-followers-isn-t-hidden-from-instagram">Hidden from followers isn’t hidden from Instagram.</a></li><li><a href="#what-people-can-still-learn-from-your-post">What people can still learn from your post?</a></li><li><a href="#how-to-remove-exif-before-posting">How to remove EXIF before posting</a></li><li><a href="#iphone-remove-location-from-a-share">iPhone: remove location from a share</a></li><li><a href="#a-check-before-you-post">A check before you post</a></li><li><a href="#already-posted-the-photo">Already posted the photo?</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+            <div class="post-body"><h2 id="instagram-exif-data-what-happens-to-your-photo-location">Instagram EXIF Data: What Happens to Your Photo Location</h2><p>Instagram EXIF data generally isn’t shown to people who view your published post. That doesn’t mean Instagram never received it. Meta’s privacy policy lists metadata, including where a photo was taken, among the information it can collect.</p><p>If you don’t want to hand over that information, remove it before you upload. You can <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/">check and clean a photo with ZeroExif</a> in your browser. The file isn’t uploaded to ZeroExif.</p><p>The details below cover what’s documented and where public evidence runs out.</p><h2 id="what-is-exif-data">What is EXIF data?</h2><p>EXIF is a type of information stored inside an image. It can record details such as the camera or phone, the capture time and map coordinates.</p><p>You don’t see it by looking at the picture. A metadata viewer or your photo app’s information panel can show some of it.</p><p>Not every photo has every field. Your camera settings, editing apps, and earlier sharing methods can change what’s in the copy you hold.</p><h2 id="does-instagram-exif-data-appear-in-a-published-post">Does Instagram EXIF data appear in a published post?</h2><p>The International Press Telecommunications Council (IPTC), which maintains photo metadata standards, <a target="_blank" rel="noopener noreferrer" href="https://iptc.org/standards/photo-metadata/social-media-sites-photo-metadata-test-results-2019/">tested how social sites handle embedded metadata</a>. Its 2019 test found that Instagram didn’t display any.</p><p>That result has limits. The testers couldn’t save or download the image from Instagram, so they didn’t check which fields stayed inside a downloaded file. The test is also several years old, and apps change.</p><p>We couldn’t find a current official Instagram page that lists which EXIF fields it removes from feed posts, Stories, Reels, or direct messages. Don’t treat one upload method as proof of how every method works.</p><p>If you read that Instagram removes all metadata every time, check when and how that claim was tested.</p><h2 id="hidden-from-followers-isn-t-hidden-from-instagram">Hidden from followers isn’t hidden from Instagram.</h2><p>Meta’s privacy policy covers Instagram. A <a target="_blank" rel="noopener noreferrer" href="https://www.beuc.eu/sites/default/files/publications/Meta_Privacy_Policy.pdf">published copy of the November 2023 policy</a>, hosted by the European Consumer Organisation, describes metadata as including the place a photo was taken and the date a file was created.</p><p>It also says Meta collects metadata about content, subject to applicable law. If you allow access to your camera roll, it may collect metadata about photos and videos there.</p><p>Policies change, so read Meta’s current version in your account settings before relying on a dated copy.</p><p>Removing a location from a photo doesn’t stop all location collection. The same policy says Meta can estimate your general location from your IP address, even when device location services are off.</p><h2 id="what-people-can-still-learn-from-your-post">What people can still learn from your post?</h2><p>Your photo can reveal a lot without EXIF. A house number, street sign, school logo, or parcel label may show more than the hidden coordinates would.</p><p>The words around the picture matter too. A caption, tagged account, or location tag is something you add to the post. Removing metadata from the image doesn’t remove any of those.</p><p>Check reflections and screens before you post. Zoom in around the edges, where private details often go unnoticed.</p><table><tbody><tr><th colspan="1" rowspan="1"><p>Information</p></th><th colspan="1" rowspan="1"><p>Does removing EXIF take care of it?</p></th><th colspan="1" rowspan="1"><p>What to do</p></th></tr><tr><td colspan="1" rowspan="1"><p> GPS stored inside the image</p></td><td colspan="1" rowspan="1"><p> Yes, when the tool removes that field.      </p></td><td colspan="1" rowspan="1"><p> Inspect the cleaned copy.</p></td></tr><tr><td colspan="1" rowspan="1"><p> The location tag was added to the post.</p></td><td colspan="1" rowspan="1"><p> No</p></td><td colspan="1" rowspan="1"><p> Leave it off or remove it.</p></td></tr><tr><td colspan="1" rowspan="1"><p> Address visible in the picture</p></td><td colspan="1" rowspan="1"><p> No</p></td><td colspan="1" rowspan="1"><p> Crop or cover it.</p></td></tr><tr><td colspan="1" rowspan="1"><p> Name in the caption</p></td><td colspan="1" rowspan="1"><p> No</p></td><td colspan="1" rowspan="1"><p> Edit the caption.</p></td></tr><tr><td colspan="1" rowspan="1"><p> Location estimated from your connection        </p></td><td colspan="1" rowspan="1"><p> No</p></td><td colspan="1" rowspan="1"><p> Review privacy settings and policy</p></td></tr></tbody></table><h2 id="how-to-remove-exif-before-posting">How to remove EXIF before posting</h2><p>Work on a copy if you want to keep the original dates and location for your own records.</p><ol><li>Open <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/">ZeroExif’s photo metadata remover</a> and add your image.</li><li>Select <strong>View Metadata</strong> and check for location or identity details.</li><li>Select <strong>Remove metadata</strong>.</li><li>Download the cleaned copy.</li><li>Check the report, then upload that copy to Instagram.</li></ol><p>The tool accepts JPG, PNG, WebP and GIF images. Animated PNG and WebP files aren’t supported. If your photo uses another format, such as HEIC, you’ll need a suitable copy or another tool.</p><p>ZeroExif doesn’t re-encode JPG or GIF files when it cleans them. It does re-encode PNG and WebP images. You can find the steps and format details on <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/how-it-works">How It Works</a>.</p><p>The viewer doesn’t promise to list every field, and some information may remain. If ZeroExif can’t remove everything it targets, check its report before sharing. The <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/about">About page</a> explains these limits.</p><h2 id="iphone-remove-location-from-a-share">iPhone: remove location from a share</h2><p>Apple lets you leave the location out when sharing a photo. Select the photo, tap Share, tap <strong>Options,</strong> and turn off <strong>Location</strong>, then choose how to send it. Apple explains both this and <a target="_blank" rel="noopener noreferrer" href="https://support.apple.com/en-au/guide/personal-safety/ips0d7a5df82">how to manage saved location metadata</a>.</p><p>If you choose a photo from inside Instagram, you won’t necessarily pass through the Photos share menu. To change the saved photo itself, open it in Photos, tap More, choose <strong>Adjust Info</strong>, then <strong>Adjust Location</strong>, then <strong>No Location</strong>.</p><p>To stop future camera photos from including location, open <strong>Settings</strong>, <strong>Privacy &amp; Security</strong>, <strong>Location Services, and</strong> <strong>Camera</strong>, and choose <strong>Never</strong>.</p><p>These steps deal with location. Camera details and dates can still remain.</p><h2 id="a-check-before-you-post">A check before you post</h2><ul><li>Select the cleaned copy, not the original.</li><li>Look for private details in the picture.</li><li>Read the caption and tags.</li><li>Leave the location tag off if you don’t want the place public.</li><li>Think about who can see, screenshot or forward the post.</li></ul><p>A private account can limit your audience, but an approved follower can still take a screenshot.</p><p>For pictures of children, look for uniforms, name badges and familiar places. For items you’re selling, check mail, documents and the view through a window.</p><h2 id="already-posted-the-photo">Already posted the photo?</h2><p>Open the post and check what people can see. Remove a location tag or private caption if you added one.</p><p>If the picture itself reveals an address, consider deleting it and posting an edited copy. Deletion can’t recall screenshots or copies someone already made.</p><p>Cleaning the file on your phone now doesn’t change the file you uploaded earlier.</p><h2 id="faq">FAQ</h2><h3>Can followers find GPS data in my Instagram photo?</h3><p>IPTC’s 2019 test found no embedded metadata displayed. It didn’t test a downloaded Instagram file, so remove GPS before upload if location matters. Visible clues and tags can still reveal a place.</p><h3>Does Instagram keep the location from my photo?</h3><p>The 2023 Meta policy allows collection of metadata, including a photo’s location. The sources here don’t establish what Meta keeps for a particular upload or for how long.</p><h3>Do Instagram direct messages remove EXIF?</h3><p>We couldn’t verify this from a current official source. Clean the file before sending if the hidden information is private.</p><h3>Can I recover EXIF from my Instagram post?</h3><p>Don’t use Instagram as your backup. Keep the original photo somewhere safe.</p><p>Choose the photo you plan to post and <a target="_blank" rel="noopener noreferrer" href="https://zeroexif.web.app/">inspect its metadata with ZeroExif</a> first.</p></div>
+            <ul class="tag-list"><li>A phone showing a photo post</li><li>with a location pin and camera details separated before the image is shared.</li></ul>
+            <div class="post-share"><span class="post-share-label">Share</span><a class="post-share-btn" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fzeroexif.com%2Fblog%2Finstagram-exif-data-what-happens-to-your-photo-location&amp;text=Instagram%20EXIF%20Data%3A%20What%20Happens%20to%20Your%20Photo%20Location" target="_blank" rel="noopener noreferrer" aria-label="Share on X" title="Share on X"><svg class="post-share-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg></a><a class="post-share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fzeroexif.com%2Fblog%2Finstagram-exif-data-what-happens-to-your-photo-location" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg class="post-share-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg></a><a class="post-share-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fzeroexif.com%2Fblog%2Finstagram-exif-data-what-happens-to-your-photo-location" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" title="Share on Facebook"><svg class="post-share-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg></a></div>
+            <div class="post-cta"><p>See what your own files reveal.</p><a href="/" class="btn btn-default type-fluid type-button">Open ZeroExif</a></div>
+          </article>
+          <section class="related" aria-labelledby="related-title"><div class="rule"></div><h2 id="related-title" class="type-fluid type-h2">Related posts</h2><ul class="post-grid"><li><a class="post-card" href="/blog/remove-metadata-from-photos-a-check-first-guide"><img class="post-card-img" src="https://i.ibb.co.com/N6YLcFzw/remove-photo-data-zeroexif.png" alt="Remove Metadata From Photos: A Check-First Guide" loading="lazy" decoding="async"><div class="post-card-body"><h3 class="post-card-title">Remove Metadata From Photos: A Check-First Guide</h3><p class="meta-line"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-23T14:08:00.000Z">Dec 23, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="7C0qz9yQo7Dldxvwir8f">0</span></span></p></div></a></li><li><a class="post-card" href="/blog/osint-metadata-what-a-stranger-can-read-in-your-files"><img class="post-card-img" src="https://i.ibb.co.com/wF8sG6qg/osint-metadata-Zero-Exif.jpg" alt="OSINT Metadata: What a Stranger Can Read in Your Files" loading="lazy" decoding="async"><div class="post-card-body"><h3 class="post-card-title">OSINT Metadata: What a Stranger Can Read in Your Files</h3><p class="meta-line"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-22T11:27:00.000Z">Dec 22, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="CDfxp3pPCisiCJJKjb3R">6</span></span></p></div></a></li><li><a class="post-card" href="/blog/how-to-remove-hidden-data-from-files-before-sharing"><img class="post-card-img" src="https://i.ibb.co.com/PZTzC7V4/remove-hidden-data-zeroexif.png" alt="How to Remove Hidden Data From Files Before Sharing" loading="lazy" decoding="async"><div class="post-card-body"><h3 class="post-card-title">How to Remove Hidden Data From Files Before Sharing</h3><p class="meta-line"><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><time datetime="2026-12-22T10:57:00.000Z">Dec 22, 2026</time></span><span class="mi-item"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75" fill="currentColor" fill-opacity=".14"/><path d="M12 7.5V12l3 1.8"/></svg>6 min</span><span class="mi-item" title="Views"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.8"/></svg><span class="sr-only">Views: </span><span data-views="7HEceuiP1Wx08VWWn4GD">7</span></span></p></div></a></li></ul></section>
+        </div>
+      </main>
+
+      <!-- FOOTER, SIDE NAV, BOTTOM NAV -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="type-fluid type-footer muted">A healthier habit for sharing online.</p>
+        </div>
+      </footer>
+
+      <aside class="sidenav-d">
+        <div class="sidenav-d-inner">
+          <button id="to-top" type="button" class="btn btn-icon btn-top" aria-label="Scroll to top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          </button>
+          <nav class="sidenav-links" aria-label="Secondary">
+            <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+            <a href="/about" class="type-fluid type-sidenav">About</a>
+            <a href="/blog" class="type-fluid type-sidenav">Blog</a>
+            <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+            <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+            <div class="copyright">
+              <span class="type-fluid type-legal muted">&copy; <span data-year></span></span>
+              <span class="type-fluid type-legal muted pt-sm">ZeroExif. All rights reserved.</span>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="sidenav-m">
+        <div class="copyright">
+          <span class="type-fluid type-legal muted">&copy;<span data-year></span></span>
+          <span class="type-fluid type-legal muted">ZeroExif. All rights reserved.</span>
+        </div>
+        <div class="sidenav-m-links">
+          <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+            <a href="/about" class="type-fluid type-sidenav">About</a>
+            <a href="/blog" class="type-fluid type-sidenav">Blog</a>
+            <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+            <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var dark = matchMedia("(prefers-color-scheme: dark)");
+      var isDark = function () { return root.dataset.theme ? root.dataset.theme === "dark" : dark.matches; };
+      document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var next = isDark() ? "light" : "dark";
+        var override = ((next === "dark") === dark.matches) ? null : next;
+        try { if (override) localStorage.setItem("theme", override); else localStorage.removeItem("theme"); } catch (e) {}
+        if (override) root.dataset.theme = override; else delete root.dataset.theme;
+      });
+      document.getElementById("to-top").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    })();
+  </script>
+  <script type="module" src="/assets/js/auth-ui.js"></script>
+  <script type="module" src="/assets/js/blog-views.js"></script>
+  <script type="module" src="/assets/js/alerts.js"></script>
+</body>
+</html>

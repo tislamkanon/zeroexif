@@ -104,6 +104,8 @@ function bar(a) {
   if (a.label && /^(https:\/\/|\/(?!\/))/i.test(a.url || "")) {
     const link = Object.assign(document.createElement("a"), { href: a.url, textContent: a.label, className: `zx-b-${a.btnStyle || "solid"}` });
     if (a.url.startsWith("https")) { link.target = "_blank"; link.rel = a.affiliate ? "sponsored nofollow noopener" : "noopener"; }
+        if (a.btnColor) { link.style.background = link.style.borderColor = a.btnColor; link.style.color = "#fff"; }
+    if (a.btnInk) link.style.color = a.btnInk;
     a.btnSide === "left" ? el.prepend(link) : el.append(link);
   }
   if (a.close ?? a.type !== "status") {

@@ -1,15 +1,29 @@
 {
+  "7C0qz9yQo7Dldxvwir8f": {
+    "slug": "remove-metadata-from-photos-a-check-first-guide",
+    "hash": "169fabae79ccf373",
+    "rel": "a4ce22864bbdd228",
+    "tpl": "10d64d049f5ac5da",
+    "modified": 1798035608529
+  },
+  "lLkXTbmeCVAeU4U2Waqc": {
+    "slug": "instagram-exif-data-what-happens-to-your-photo-location",
+    "hash": "c5c697fd2b0dbd70",
+    "rel": "8e2b4f8f5c8308fd",
+    "tpl": "10d64d049f5ac5da",
+    "modified": 1797997604849
+  },
   "CDfxp3pPCisiCJJKjb3R": {
     "slug": "osint-metadata-what-a-stranger-can-read-in-your-files",
     "hash": "aa1a404289001b95",
-    "rel": "cfeabb4e8a621fa2",
+    "rel": "eebc504897499242",
     "tpl": "10d64d049f5ac5da",
     "modified": 1797940058539
   },
   "7HEceuiP1Wx08VWWn4GD": {
     "slug": "how-to-remove-hidden-data-from-files-before-sharing",
     "hash": "c2cadea4a70199d2",
-    "rel": "b8fe82b13e35be42",
+    "rel": "823464512b044400",
     "tpl": "10d64d049f5ac5da",
     "modified": 1797938334605
   }
