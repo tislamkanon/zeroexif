@@ -13,13 +13,14 @@
   <!-- 🔒 End Protection Meta Tags 🔒 -->
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Blog CMS - ZeroExif Admin</title>
+  <title>Admin Panel - ZeroExif</title>
   <link rel="icon" type="image/png" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/css/cms.css">
+  <link rel="stylesheet" href="/css/alerts.css">
 </head>
 <body>
   <!-- Auth Loading Screen - Premium Redesign -->
@@ -33,8 +34,7 @@
     <aside class="cms-sidebar" id="cms-sidebar">
       <div class="sidebar-header">
         <a href="/index.html" class="sidebar-brand">
-          <strong>ZeroExif</strong>
-          <span class="sidebar-brand-text">ZeroExif</span>
+          <span class="zx-logo" role="img" aria-label="ZeroExif"></span>
         </a>
         <button class="sidebar-collapse-btn desktop-only" onclick="toggleSidebar()" title="Toggle Sidebar">
           <i class="fas fa-chevron-left"></i>
@@ -80,7 +80,10 @@
           <div class="sidebar-section-label">Management</div>
           
           <!-- Form Submissions -->
-          
+          <button class="nav-item" data-view="alerts" onclick="switchView('alerts'); Alerts.load();">
+          <i class="fas fa-bullhorn"></i>
+          <span class="nav-item-text">Alert Bar</span>
+          </button>
           
           <!-- Coupons -->
           
@@ -138,7 +141,7 @@
         <section id="dashboard-view" class="cms-view active">
           <div class="view-header">
             <h1>Dashboard</h1>
-            <p>Welcome to Draftacv CMS</p>
+            <p>Welcome to ZeroExif Admin</p>
           </div>
           
           <!-- Compact Stats Grid - Now Clickable Tabs -->
@@ -1993,6 +1996,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="/js/cms.js"></script>
+  <script src="/js/alerts.js"></script>
 </body>
 </html>
 <!-- ============================================-->

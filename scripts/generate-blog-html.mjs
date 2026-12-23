@@ -403,6 +403,7 @@ function page({ title, description, path, image, imageAlt, body, schema = [], ty
   ${PAGE_JS}
   <script type="module" src="/assets/js/auth-ui.js"></script>
   <script type="module" src="/assets/js/blog-views.js"></script>
+  <script type="module" src="/assets/js/alerts.js"></script>
 </body>
 </html>
 `;

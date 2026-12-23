@@ -807,6 +807,7 @@ function initViewFromHash() {
     'editor',
     'categories',
     'calendar',
+    'alerts',
     'coupons',
     'coupon-analytics',
     'submissions',
@@ -1661,13 +1662,6 @@ function closeModal(modalId) {
   modal.classList.remove('active');
   document.body.style.overflow = '';
 }
-
-document.addEventListener('click', function(e) {
-  if (e.target.classList.contains('modal')) {
-    e.target.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-});
 
 // ============================================
 // TOAST NOTIFICATIONS
