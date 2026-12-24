@@ -24,7 +24,14 @@ const CATEGORY_ORDER = ["Location", "Device", "Time", "Identity", "Software", "H
 const RISK_LABEL = { high: "High", medium: "Medium", low: "Low" };
 
 // ---- Limits and accepted files (port of constants.ts) --------------------
-const MAX_FILE_COUNT = 10;
+// Plan limits. The browser enforces these, so they guide honest users only.
+const FREE_DAILY = 10;
+const stored = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+const isPaid = () => stored("zx-plan").until > Date.now();
+const maxFiles = () => (isPaid() ? 50 : 10);
+// Rolling 24 hours, counted from the first clean
+const usage = () => { const u = stored("zx-used"); return Date.now() - u.start < 864e5 ? u : { start: Date.now(), n: 0 }; };
+const addUsage = (count) => { const u = usage(); u.n += count; try { localStorage.setItem("zx-used", JSON.stringify(u)); } catch {} };
 const MAX_FILE_SIZE_MB = 100;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 // Cleaned files and the final ZIP can coexist in memory, so the whole queue is capped.
@@ -151,7 +158,7 @@ function toast(type, title, description = "", duration = 5000) {
 }
 
 const ERRORS = {
-  file_count: ["warning", "Too many files", `You can only queue up to ${MAX_FILE_COUNT} files.`],
+  get file_count() { return ["warning", "Too many files", `You can only queue up to ${maxFiles()} files.`]; },
   unsupported_format: ["warning", "Unsupported file format", `Supported file types: ${getFileExtensions()}`],
   file_too_large: ["warning", "File too large", `Each file can be up to ${MAX_FILE_SIZE_MB} MB.`],
   batch_too_large: ["warning", "Batch too large", `Queued files can total up to ${MAX_TOTAL_FILE_SIZE_MB} MB. Remove a file or choose a smaller batch.`],
@@ -454,11 +461,12 @@ function render() {
   }
 
   const mb = totalSize(files.map((f) => f.file)) / (1024 * 1024);
-  counter.textContent = `${files.length}/${MAX_FILE_COUNT} files · ${mb.toFixed(1)}/${MAX_TOTAL_FILE_SIZE_MB} MB`;
+  counter.textContent = `${files.length}/${maxFiles()} files · ${mb.toFixed(1)}/${MAX_TOTAL_FILE_SIZE_MB} MB`;
 
   dropzone.classList.toggle("is-busy", processing);
   dropzone.setAttribute("aria-disabled", String(processing));
   cleanBtn.disabled = files.length === 0 || processing;
+  paintReport();
   clearBtn.disabled = files.length === 0 || processing;
   $("clean-spinner").hidden = !processing;
   document.title = processing ? "Cleaning metadata..." : baseTitle;
@@ -476,7 +484,7 @@ function handleFiles(fileListLike) {
     }
     if (incoming.length === 0) return;
 
-    if (files.length + incoming.length > MAX_FILE_COUNT) return showError("file_count");
+    if (files.length + incoming.length > maxFiles()) return showError("file_count");
     if (totalSize([...files.map((f) => f.file), ...incoming]) > MAX_TOTAL_FILE_SIZE_BYTES) return showError("batch_too_large");
 
     for (const file of incoming) {
@@ -571,9 +579,40 @@ async function runCleaner(engine, file) {
   }
 }
 
+// Report button (Dash and Pro)
+document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="/assets/css/report.css">');
+const reportBtn = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-outline-strong report-btn type-fluid type-button-lg btn-fluid-pad", hidden: true });
+cleanBtn.after(reportBtn);
+reportBtn.addEventListener("click", async () => {
+  if (!isPaid()) return location.assign("/pricing");
+  reportBtn.disabled = true;
+  try {
+    const { downloadReport } = await import("./report.js");
+    if (!(await downloadReport(files.filter((f) => f.cleaned)))) {
+      localStorage.removeItem("zx-plan"); // the server says this account has no active plan
+      location.assign("/pricing");
+    }
+  } catch (err) {
+    console.error(err);
+    showError("general");
+  } finally {
+    reportBtn.disabled = false;
+  }
+});
+function paintReport() {
+  const paid = isPaid();
+  const path = paid ? "M12 4v11M7 11l5 5 5-5M5 20h14" : "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4";
+  reportBtn.hidden = processing || !files.some((f) => f.cleaned);
+  reportBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${paid ? "Download report" : "Upgrade to download report"}`;
+}
+
 async function removeMetadata() {
+  if (!isPaid() && usage().n + files.length > FREE_DAILY) {
+    const left = Math.max(0, FREE_DAILY - usage().n);
+    return toast("warning", "Daily limit reached", `${left} free files left today. See the Pricing page for unlimited use.`, 8000);
+  }
   processing = true;
-  files.forEach((f) => { f.status = "idle"; f.after = null; });
+  files.forEach((f) => { f.status = "idle"; f.after = null; f.cleaned = null; });
   render();
   await new Promise((r) => setTimeout(r, 1000)); // lets the spinner show, same as the original
 
@@ -607,6 +646,7 @@ async function removeMetadata() {
         const name = uniqueName(cleanedName(item.file.name), usedNames);
         const cleanedFile = new File([result.file], name, { type: result.file.type });
         cleaned.push(cleanedFile);
+        item.cleaned = cleanedFile;
         item.status = "done";
         // Verification: run the same read-only inspector on the cleaned copy. Never blocks the download.
         if (item.scan === "done" && item.report?.status === "ok") {
@@ -623,6 +663,8 @@ async function removeMetadata() {
       }
       render();
     }
+
+    addUsage(cleaned.length);
 
     if (cleaned.length === 1) {
       download(cleaned[0], cleaned[0].name);

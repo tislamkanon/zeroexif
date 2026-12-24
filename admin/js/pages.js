@@ -6,7 +6,7 @@
   const PLANS = { free: 'Free', pass: '48 hour pass', monthly: 'Monthly', annual: 'Yearly' };
   const plan = (u) => (u.plan === 'pro' && !(u.planUntil && ms(u.planUntil) < Date.now()) ? u.planType || 'monthly' : 'free');
   const active = (u) => Date.now() - ms(u.lastSeen) < 15 * 60e3;
-  const open = (t) => t.status !== 'closed';
+  const open = (t) => !['closed', 'fixed'].includes(t.status);       
   const doc = (n) => db.collection('admin_data').doc(n);
   const s = { q: '', plan: 'all', ticket: '', status: 'open', picked: new Set(), team: [], log: [], loaded: false };
   const me = () => profile().name;
@@ -71,7 +71,7 @@
     const t = ZX.tickets.find((x) => x.id === s.ticket);
     if (!t) return empty('Choose a ticket to reply, assign or close it.');
     const sel = (k, list) => `<select class="pill" aria-label="${k}" onchange="Pages.update('${k}', this.value)">${options(list, t[k] || list[0][0])}</select>`;
-    return `<h3>${esc(t.subject)}</h3><p class="muted">${esc(t.email)}, ${when(ms(t.createdAt))}</p><div class="pills">${sel('status', [['open', 'Open'], ['waiting', 'Waiting on user'], ['closed', 'Closed']])}${sel('priority', [['Medium', 'Medium'], ['High', 'High'], ['Low', 'Low']])}${sel('assignee', [['', 'Unassigned'], ...members().map((m) => [m, m])])}</div>
+    return `<h3>${esc(t.subject)}</h3><p class="muted">${esc(t.email)}, ${when(ms(t.createdAt))}</p><div class="pills">${sel('status', [['open', 'Open'], ['waiting', 'Waiting on user'], ['fixed', 'Fixed'], ['closed', 'Closed']])}${sel('priority', [['Medium', 'Medium'], ['High', 'High'], ['Low', 'Low']])}${sel('assignee', [['', 'Unassigned'], ...members().map((m) => [m, m])])}</div>
       <p class="msg">${esc(t.message)}</p>${(t.messages || []).map((m) => `<p class="msg ${m.type}">${esc(m.text)}<small>${esc(m.who)}, ${m.type === 'note' ? 'internal note' : 'reply'}, ${when(m.at)}</small></p>`).join('')}
       <select class="pill" aria-label="Quick reply" onchange="document.getElementById('r-text').value=this.value">${options([['', 'Quick reply'], ['Thanks for reaching out. We are looking into it.', 'Looking into it'], ['Could you tell us the file type and browser you used?', 'Ask for details'], ['This is now fixed. Please try again.', 'Fixed']], '')}</select><textarea id="r-text" rows="4" placeholder="Write a reply or note" aria-label="Reply"></textarea><div class="add"><button class="top-btn primary" onclick="Pages.send('reply')">Reply by email</button><button class="top-btn" onclick="Pages.send('note')">Save internal note</button></div>`;
   }

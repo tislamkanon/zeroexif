@@ -83,7 +83,7 @@
     const big = (l, v, i, to) => `<button class="stat" onclick="switchView('${to}')">${ico(i)}<span>${l}</span>${num(v)}</button>`;
     const pending = tasks.filter((t) => !t.done).sort(byDue).slice(0, 6);
     $('#dash').innerHTML = `<div class="hero"><div><small>${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</small><h1>Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}, ${esc(profile().name.split(' ')[0])}</h1><p class="mini"><span>${c.today} due today</span><span>${c.over} overdue</span><span>${c.done} completed this week</span></p></div>
-      <div class="stats">${big('Users signed up', users.length, 'users')}${big('Pro users', users.filter((u) => u.plan === 'pro').length, 'crown', 'users')}${big('Open requests', tickets.filter((t) => t.status !== 'closed').length, 'lifebuoy')}${big('Blogs published', posts.filter((p) => p.published).length, 'article', 'posts')}${big('Blog views', posts.reduce((n, p) => n + (p.views || 0), 0), 'eye', 'posts')}</div></div>
+      <div class="stats">${big('Users signed up', users.length, 'users', 'users')}${big('Pro users', users.filter((u) => u.plan === 'pro').length, 'crown', 'users')}${big('Open requests', tickets.filter((t) => !['closed', 'fixed'].includes(t.status)).length, 'lifebuoy', 'support')}${big('Blogs published', posts.filter((p) => p.published).length, 'article', 'posts')}${big('Blog views', posts.reduce((n, p) => n + (p.views || 0), 0), 'eye', 'posts')}</div></div>
       <div class="duo">${signupChart()}${viewsChart()}</div><section class="panel"><h3>Pending tasks</h3>${pending.map(row).join('') || '<p class="muted">Nothing pending.</p>'}</section>`;
     notes(); animate();
   }
@@ -232,6 +232,11 @@
       if (t.value) { tasks = t.value.data()?.items || []; tasksLoaded = true; } else showToast('Could not load tasks', 'error');
       posts = p.value || []; users = u.value || []; tickets = k.value || []; alertsList = al.value?.data()?.items || [];
       ready = true;
+      db.collection('tickets').onSnapshot((q) => {
+      tickets.splice(0, tickets.length, ...q.docs.map((d) => ({ id: d.id, ...d.data() })));
+      const typing = document.getElementById('r-text')?.value;
+      if (document.body.dataset.view === 'support' && !typing) draw.support();
+    });
       setTimeout(() => document.body.classList.add('zx-ready'), 500);
       const v = startHash && document.getElementById(`${startHash}-view`) ? startHash : 'dashboard';
       setTimeout(() => { delete document.body.dataset.view; window.switchView(v); }, 400);

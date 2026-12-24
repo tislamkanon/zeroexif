@@ -243,7 +243,7 @@ const HEADER = `<header class="site-header">
           </div>
         </nav>
       </header>`;
-const navLinks = () => [["/how-it-works", "How it works"], ["/about", "About"], ["/blog", "Blog"], ["/terms", "Terms"], ["/privacy", "Privacy"]]
+const navLinks = () => [["/how-it-works", "How it works"], ["/about", "About"], ["/blog", "Blog"], ["/pricing", "Pricing"], ["/contact", "Contact"], ["/terms", "Terms"], ["/privacy", "Privacy"]]
   .map(([h, t]) => `<a href="${h}" class="type-fluid type-sidenav">${t}</a>`).join("\n            ");
 const chrome = () => `<footer class="site-footer">
         <div class="footer-inner">

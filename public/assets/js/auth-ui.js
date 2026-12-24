@@ -98,7 +98,8 @@ function applyUser(user) {
   menu?.el.remove();
   menu = null; // rebuilt on next open
   paintButton();
-  if (user) getApi().then((a) => a.getProfile(user.uid)).then((p) => { plan = isPro(p) ? "Pro" : "Free"; if (menu) menu.badge.textContent = plan; }).catch(() => {});
+  if (!user) localStorage.removeItem("zx-plan");
+  if (user) getApi().then((a) => a.getProfile(user.uid)).then((p) => { localStorage.setItem("zx-plan", JSON.stringify({ until: isPro(p) ? p.planUntil : 0 })); plan = isPro(p) ? "Pro" : "Free"; if (menu) menu.badge.textContent = plan; }).catch(() => {});
 }
 
 // ---- friendly errors ------------------------------------------------------
@@ -471,6 +472,7 @@ function buildMenu() {
     line(),
     link("book", "How it works", "/how-it-works"),
     link("help", "Help and support", "/contact"),
+    item("help", "My tickets", () => import("./tickets.js").then((m) => m.openTickets()), null, "tickets-item"),
     link("up", "Upgrade", "/pricing"),
     line(),
     item("out", "Sign out", confirmSignOut, null, "menu-danger"),
@@ -511,3 +513,4 @@ if (root.dataset.auth === "1") {
   const go = () => getApi().catch((err) => console.error(err));
   "requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 500);
 }
+import("./tickets.js").then((m) => m.watchTickets()).catch(console.error);

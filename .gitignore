@@ -11,3 +11,4 @@ firebase-config.js
 .blog-pending.json
 public/js/blog-config.js
 public/assets/auth/auth.js 
+src\auth\auth.js

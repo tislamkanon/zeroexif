@@ -10,7 +10,7 @@ import {
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
 
 const app = initializeApp({
-  apiKey: "",
+  apiKey: "AIzaSyBq8V5DMdrc9R16MxiFozintTUN7W4I9Qo",
   authDomain: "zeroexif.firebaseapp.com",
   projectId: "zeroexif",
   storageBucket: "zeroexif.firebasestorage.app",
@@ -108,4 +108,32 @@ export async function changePassword(current, next) {
   const user = auth.currentUser;
   await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, current));
   await updatePassword(user, next);
+}
+// Paste at the END of src/auth/auth.js, then run: node scripts/build-auth.mjs
+import { runTransaction as zxRun, doc as zxDoc } from "firebase/firestore";
+
+export function redeem(uid, email, code) {
+  const codeRef = zxDoc(db, "codes", code);
+  const usedRef = zxDoc(db, "codes", code, "redemptions", uid);
+  const userRef = zxDoc(db, "users", uid);
+  const fail = (message) => { throw Object.assign(new Error(message), { friendly: true }); };
+  // A transaction stops two people taking the last use at the same time
+  return zxRun(db, async (tx) => {
+    const [c, mine, user] = [await tx.get(codeRef), await tx.get(usedRef), await tx.get(userRef)];
+    if (!c.exists()) fail("That code doesn't exist.");
+    const d = c.data(), u = user.data() || {}, now = Date.now();
+    if (!d.active) fail("That code is turned off.");
+    if (d.expires && now > new Date(`${d.expires}T23:59:59`).getTime()) fail("That code has expired.");
+    if (d.used >= d.maxUses) fail("That code has been fully used.");
+    if (mine.exists()) fail("You've already used this code.");
+    if (!user.exists()) fail("Your account isn't ready. Sign out and in again.");
+    const running = u.plan === "pro" && u.planUntil > now;
+    if (u.plan === "pro" && !u.planUntil) fail("Your account already has unlimited access.");
+    // Time is added on top of any plan that is still running
+    const until = (running ? u.planUntil : now) + d.days * 864e5;
+    tx.update(userRef, { plan: "pro", planType: running ? u.planType : d.planType, planUntil: until });
+    tx.update(codeRef, { used: d.used + 1 });
+    tx.set(usedRef, { email: email || "", at: now, until });
+    return until;
+  });
 }
