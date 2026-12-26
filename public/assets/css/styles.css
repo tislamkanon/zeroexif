@@ -806,6 +806,21 @@ main {
   gap: var(--space-lg);
 }
 
+/* Footer links on phones and tablets: 4 per row, no sideways scroll */
+@media (max-width: 79.99rem) {
+  .sidenav-m {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .sidenav-m-links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, auto));
+    justify-content: space-between;
+    gap: var(--space-md) var(--space-sm);
+    width: 100%;
+  }
+}
+
 @media (min-width: 40rem) {
   .sidenav-m {
     flex-direction: row;
@@ -1266,7 +1281,6 @@ main {
   border-radius: var(--corner-radius);
   background: var(--background);
   text-align: left;
-  cursor: pointer;
 }
 
 .copy-value {
@@ -1279,7 +1293,6 @@ main {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  pointer-events: none;
 }
 
 .copy-icon {
@@ -1288,7 +1301,9 @@ main {
   justify-content: center;
   height: 2.5rem;
   padding-inline: var(--space-lg);
+  border: 0;
   border-left: 2px solid var(--foreground);
+  cursor: pointer;
   background: var(--background);
   color: var(--foreground);
   transition: background-color 0.15s;
@@ -1299,7 +1314,12 @@ main {
   height: 1.25rem;
 }
 
-.copy-box:hover .copy-icon {
+.copy-icon:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -4px;
+}
+
+.copy-icon:hover {
   background: color-mix(in oklab, var(--muted) 50%, transparent);
 }
 
