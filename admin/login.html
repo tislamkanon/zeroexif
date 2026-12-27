@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- 🔒 PROTECTION META TAGS 🔒 -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="referrer" content="no-referrer">
+  <!-- 🔒 END OF PROTECTION META TAGS 🔒 -->
+   
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - ZeroExif CMS</title>
+  <link rel="icon" type="image/svg+xml" href="/images/zeroexif-logo-black.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+  <div class="login-container">
+    <!-- Left Side - 60% Info/Branding -->
+    <div class="login-left">
+      <div class="login-left-bg">
+        <div class="gradient-blob blob-1"></div>
+        <div class="gradient-blob blob-2"></div>
+        <div class="gradient-blob blob-3"></div>
+        <div class="grid-overlay"></div>
+      </div>
+      
+      <div class="login-left-content">
+        <div class="brand-pill">
+          <span class="pill-dot"></span>
+          <span>ZeroExif Admin Portal</span>
+        </div>
+        
+        <h1 class="hero-heading">
+          Your Content<br>
+          <span class="gradient-text">Command Center</span>
+        </h1>
+        
+        <p class="hero-subtitle">
+          Manage the blog, users, support and pricing to keep ZeroExif running smoothly.
+        </p>
+        
+        <div class="feature-grid">
+          <div class="feature-item">
+            <div class="feature-icon blue">
+              <i class="fas fa-pen-fancy"></i>
+            </div>
+            <div class="feature-text">
+              <h4>Rich Editor</h4>
+              <p>Powerful formatting tools</p>
+            </div>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon green">
+              <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="feature-text">
+              <h4>Content Calendar</h4>
+              <p>Plan & schedule posts</p>
+            </div>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon purple">
+              <i class="fas fa-bolt"></i>
+            </div>
+            <div class="feature-text">
+              <h4>Quick Publish</h4>
+              <p>One-click deployment</p>
+            </div>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon orange">
+              <i class="fas fa-moon"></i>
+            </div>
+            <div class="feature-text">
+              <h4>Dark Mode</h4>
+              <p>Easy on the eyes</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Right Side - 40% Login Form -->
+    <div class="login-right">
+      <div class="login-form-container">
+        <!-- Logo -->
+        <div class="form-logo">
+          <a href="index.html">
+            <img src="/images/zeroexif-logo-black.svg" alt="ZeroExif" class="logo-img">
+          </a>
+        </div>
+        
+        <!-- Header -->
+        <div class="form-header">
+          <h2>Log in</h2>
+          <p>Sign in to continue to your dashboard</p>
+        </div>
+        
+        <!-- Login Form -->
+        <form id="login-form" class="login-form" onsubmit="handleLogin(event)">
+          <div class="form-field">
+            <label for="email">Email</label>
+            <div class="input-wrapper">
+              <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                placeholder="you@company.com"
+                required
+                autocomplete="email"
+              >
+            </div>
+          </div>
+          
+          <div class="form-field">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                placeholder="••••••••"
+                required
+                autocomplete="current-password"
+              >
+              <button type="button" class="password-toggle" onclick="togglePassword()">
+                <i class="fas fa-eye" id="password-toggle-icon"></i>
+              </button>
+            </div>
+          </div>
+          
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="remember-me">
+              <span class="checkbox-custom"></span>
+              <span>Remember me</span>
+            </label>
+            <a href="#" class="forgot-link" onclick="handleForgotPassword(event)">Forgot password?</a>
+          </div>
+          
+          <!-- Error Message -->
+          <div class="error-alert" id="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="error-text">Invalid email or password</span>
+          </div>
+          
+          <button type="submit" class="submit-btn" id="login-btn">
+            <span class="btn-content">Login</span>
+            <span class="btn-loader">
+              <i class="fas fa-circle-notch fa-spin"></i>
+            </span>
+          </button>
+        </form>
+        
+        <!-- Security Badge -->
+        <div class="security-badge">
+          <i class="fas fa-shield-alt"></i>
+          <span>Secured by Firebase Authentication</span>
+        </div>
+        
+        <!-- Back Link -->
+        <a href="https://zeroexif.com" class="back-home"><i class="fas fa-arrow-left"></i><span>Back to ZeroExif</span></a>
+      </div>
+      
+    </div>
+    </div>
+  </div>                                    
+   
+  <!--MADE BY MD TOUHIDUL ISLAM KANON-->
+                                          
+  <!-- Password Reset Modal -->
+  <div class="modal-overlay" id="reset-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Reset Password</h3>
+        <button class="modal-close-btn" onclick="closeResetModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Enter your email address and we'll send you a link to reset your password.</p>
+        <div class="form-field">
+          <label for="reset-email">Email Address</label>
+          <div class="input-wrapper">
+            <input 
+              type="email" 
+              id="reset-email" 
+              name="reset-email" 
+              placeholder="you@company.com"
+              required
+            >
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeResetModal()">Cancel</button>
+        <button class="btn-primary" onclick="sendResetEmail()">Send Reset Link</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="/js/firebase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="/js/guard.js"></script>
+</body>
+</html>
+
+<!-- ============================================-->
+      <!--MADE BY MD TOUHIDUL ISLAM KANON-->
+<!-- ============================================-->

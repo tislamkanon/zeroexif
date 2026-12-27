@@ -131,9 +131,10 @@ export function redeem(uid, email, code) {
     if (u.plan === "pro" && !u.planUntil) fail("Your account already has unlimited access.");
     // Time is added on top of any plan that is still running
     const until = (running ? u.planUntil : now) + d.days * 864e5;
-    tx.update(userRef, { plan: "pro", planType: running ? u.planType : d.planType, planUntil: until });
+    tx.update(userRef, { plan: "pro", planType: running ? u.planType : d.planType, planUntil: until, lastCode: code });
     tx.update(codeRef, { used: d.used + 1 });
     tx.set(usedRef, { email: email || "", at: now, until });
     return until;
   });
 }
+export const idToken = () => auth.currentUser?.getIdToken();

@@ -8,7 +8,8 @@ const CSS_ = `.tk{display:flex;flex-direction:column;gap:.6rem;max-height:60vh;o
 .tk em{font-style:normal;font-size:.72rem;font-weight:700;padding:.15rem .55rem;border-radius:99px;background:#2563eb22;color:#2563eb}
 .tk em.waiting{background:#d9770622;color:#d97706}.tk em.fixed{background:#16a34a22;color:#16a34a}.tk em.closed{background:#8883;color:inherit}
 .tk p{margin:.6rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.tk p.reply{padding:.6rem .7rem;border-radius:8px;background:#16a34a18}`;
-const DOT = `#auth-profile{position:relative}
+const DOT = `.tk-reply{display:grid;gap:.5rem;margin-top:.7rem}.tk-reply textarea{width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit}
+#auth-profile{position:relative}
 body.zx-news #auth-profile::after,body.zx-news .tickets-item::after{content:"";width:.55rem;height:.55rem;border-radius:50%;background:#dc2626;flex:none}
 body.zx-news #auth-profile::after{position:absolute;top:.3rem;right:.3rem;box-shadow:0 0 0 2px var(--background)}
 body.zx-news .tickets-item::after{margin-left:auto}
@@ -36,7 +37,7 @@ async function refresh() {
   if (!uid) return;
   last = Date.now();
   const query = { from: [{ collectionId: "tickets" }], where: { fieldFilter: { field: { fieldPath: "uid" }, op: "EQUAL", value: { stringValue: uid } } } };
-  const res = await fetch(`${URL_}?key=${API_KEY}`, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: query }) });
+  const res = await fetch(`${URL_}?key=${API_KEY}`, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await (await import("/assets/auth/auth.js")).idToken()}` }, body: JSON.stringify({ structuredQuery: query }) });
   if (!res.ok) throw new Error(res.status);
   rows = (await res.json()).filter((r) => r.document).map((r) => [r.document.name.split("/").pop(), obj(r.document.fields)]).sort((a, b) => b[1].createdAt - a[1].createdAt);
   const seen = readSeen();
@@ -49,6 +50,7 @@ async function refresh() {
 
 function show() {
   const list = document.querySelector("#tickets-dialog .tk");
+  if (list.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA") return; // do not redraw while typing
   const opened = new Set([...list.querySelectorAll("details[open]")].map((d) => d.dataset.id));
   const updated = new Set([...fresh, ...[...list.querySelectorAll("details.new")].map((d) => d.dataset.id)]);
   if (!rows.length) list.textContent = "You have no tickets yet.";
@@ -84,13 +86,54 @@ export async function watchTickets() {
   document.addEventListener("visibilitychange", () => { if (uid && !document.hidden && Date.now() - last > 10e3) check(); });
 }
 
+const drafts = {}; // keeps typing when the list refreshes
+function replyForm(id) {
+  const wrap = el("div", "", "tk-reply");
+  const input = Object.assign(el("textarea"), { rows: 3, maxLength: 3000, placeholder: "Write your reply", value: drafts[id] || "" });
+  input.setAttribute("aria-label", "Your reply");
+  input.oninput = () => { drafts[id] = input.value; };
+  const send = Object.assign(el("button", "Send reply", "btn btn-default"), { type: "button" });
+  const note = el("small");
+  send.onclick = async () => {
+    const text = input.value.trim();
+    if (!text) return;
+    send.disabled = true;
+    note.textContent = "";
+    try {
+      const api = await import("/assets/auth/auth.js");
+      const str = (v) => ({ stringValue: v });
+      const message = { mapValue: { fields: { type: str("customer"), text: str(text), who: str("Customer"), at: { integerValue: String(Date.now()) } } } };
+      const res = await fetch(`${URL_.replace(":runQuery", ":commit")}?key=${API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await api.idToken()}` },
+        body: JSON.stringify({ writes: [{ transform: { document: `projects/zeroexif/databases/(default)/documents/tickets/${id}`, fieldTransforms: [{ fieldPath: "messages", appendMissingElements: { values: [message] } }] } }] }),
+      });
+      if (!res.ok) throw new Error(res.status);
+      delete drafts[id];
+      input.value = "";
+      await refresh();
+    } catch (e) {
+      console.error(e);
+      note.textContent = "Could not send. Please try again.";
+    } finally {
+      send.disabled = false;
+    }
+  };
+  wrap.append(input, send, note);
+  return wrap;
+}
+
 function card(id, t) {
   const box = el("details"), head = el("summary"), name = el("span", t.subject);
   name.append(el("small", `#${id.slice(0, 6).toUpperCase()}, ${day(t.createdAt)}`));
   head.append(name, el("em", STATUS[t.status] || "Open", t.status));
   // Only what the user wrote and replies meant for them. Internal notes are not shown.
   box.append(head, el("p", (t.message || "").split("\n\nAccount:")[0]));
-  for (const m of t.messages || []) if (m.type === "reply") box.append(el("p", `Support, ${day(m.at)}\n${m.text}`, "reply"));
+  for (const m of t.messages || []) {
+    if (m.type === "reply") box.append(el("p", `Support, ${day(m.at)}\n${m.text}`, "reply"));
+    if (m.type === "customer") box.append(el("p", `You, ${day(m.at)}\n${m.text}`));
+  }
+  if (t.canReply && t.status !== "closed") box.append(replyForm(id));
   return box;
 }
 

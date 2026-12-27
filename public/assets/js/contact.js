@@ -92,6 +92,7 @@ form.addEventListener("submit", async (e) => {
   status.textContent = "Sending…";
   try {
     const headers = { "Content-Type": "application/json" };
+    if (support) headers.Authorization = `Bearer ${await authApi.idToken()}`; // the rules check the account
     const res = await fetch(`${URL_}?key=${API_KEY}`, { method: "POST", headers, body: JSON.stringify({ fields }) });
     if (!res.ok) throw new Error(res.status);
     const ref = (await res.json()).name.split("/").pop().slice(0, 6).toUpperCase();

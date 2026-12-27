@@ -34,7 +34,7 @@
   const userRow = () => {
     const p = profile();
     $('#me')?.remove();
-    foot.insertAdjacentHTML('beforeend', `<div id="me">${face(p)}<span class="nav-item-text">${esc(p.name)}</span><button title="Settings" onclick="switchView('settings')">${ico('gear')}</button><button title="Log out" onclick="logoutNow()">${ico('sign-out')}</button></div>`);
+    foot.insertAdjacentHTML('beforeend', `<div id="me">${face(p)}<span class="nav-item-text">${esc(p.name)}<small id="me-role" style="display:block;opacity:.65;font-size:11px">${esc(window.zxRoleName || '')}</small></span><button title="Settings" onclick="switchView('settings')">${ico('gear')}</button><button title="Log out" onclick="logoutNow()">${ico('sign-out')}</button></div>`);
   };
 
   // Top bar
@@ -89,6 +89,20 @@
   }
 
   const ago = (t) => { const m = Math.floor((Date.now() - t) / 60000); const [n, u] = m < 60 ? [m, 'min'] : m < 1440 ? [Math.floor(m / 60), 'hour'] : [Math.floor(m / 1440), 'day']; return m < 1 ? 'Just now' : `${n} ${u}${n > 1 && u !== 'min' ? 's' : ''} ago`; };
+  function badge() {
+    const item = document.querySelector('.nav-item[data-view="support"]');
+    if (!item) return;
+    let el = item.querySelector('.zx-count');
+    if (!el) {
+      el = item.appendChild(document.createElement('span'));
+      el.className = 'zx-count';
+      el.style.cssText = 'margin-left:auto;min-width:20px;padding:1px 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;text-align:center';
+    }
+    const n = tickets.filter((t) => !['closed', 'fixed'].includes(t.status)).length;
+    el.textContent = n > 99 ? '99+' : n;
+    el.hidden = !n;
+  }
+
   function notes() {
     let seen = 0, cleared = 0; try { seen = +localStorage.getItem('zx-seen') || 0; cleared = +localStorage.getItem('zx-cleared') || 0; } catch { /* storage blocked */ }
     const now = Date.now();
@@ -232,11 +246,23 @@
       if (t.value) { tasks = t.value.data()?.items || []; tasksLoaded = true; } else showToast('Could not load tasks', 'error');
       posts = p.value || []; users = u.value || []; tickets = k.value || []; alertsList = al.value?.data()?.items || [];
       ready = true;
+      // Live tickets: number beside Support, bell, and a toast for new ones
+      let known = null;
+      const sizes = {};
       db.collection('tickets').onSnapshot((q) => {
-      tickets.splice(0, tickets.length, ...q.docs.map((d) => ({ id: d.id, ...d.data() })));
-      const typing = document.getElementById('r-text')?.value;
-      if (document.body.dataset.view === 'support' && !typing) draw.support();
-    });
+        tickets.splice(0, tickets.length, ...q.docs.map((d) => ({ id: d.id, ...d.data() })));
+        badge();
+        notes();
+        if (known && tickets.some((t) => !known.has(t.id))) showToast('New support ticket', 'info');
+        for (const t of tickets) {
+          const n = t.messages?.length || 0;
+          if (t.id in sizes && n > sizes[t.id] && t.messages[n - 1].type === 'customer') showToast(`New reply: ${t.subject}`, 'info');
+          sizes[t.id] = n;
+        }
+        known = new Set(tickets.map((t) => t.id));
+        const typing = document.getElementById('r-text')?.value;
+        if (document.body.dataset.view === 'support' && !typing) draw.support();
+      }, (e) => console.error('Live tickets stopped:', e));
       setTimeout(() => document.body.classList.add('zx-ready'), 500);
       const v = startHash && document.getElementById(`${startHash}-view`) ? startHash : 'dashboard';
       setTimeout(() => { delete document.body.dataset.view; window.switchView(v); }, 400);

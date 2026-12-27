@@ -8,7 +8,7 @@
   const active = (u) => Date.now() - ms(u.lastSeen) < 15 * 60e3;
   const open = (t) => !['closed', 'fixed'].includes(t.status);       
   const doc = (n) => db.collection('admin_data').doc(n);
-  const s = { q: '', plan: 'all', ticket: '', status: 'open', picked: new Set(), team: [], log: [], loaded: false };
+  const s = { q: '', plan: 'all', ticket: '', status: 'open', picked: new Set(), team: [], log: [], loaded: false, notes: {} };
   const me = () => profile().name;
   const members = () => [...new Set([me(), ...s.team])];
   const stat = (l, v, i, go, on) => `<button class="stat${on ? ' on' : ''}" onclick="${go}">${ico(i)}<span>${l}</span>${num(v)}</button>`;
@@ -72,8 +72,8 @@
     if (!t) return empty('Choose a ticket to reply, assign or close it.');
     const sel = (k, list) => `<select class="pill" aria-label="${k}" onchange="Pages.update('${k}', this.value)">${options(list, t[k] || list[0][0])}</select>`;
     return `<h3>${esc(t.subject)}</h3><p class="muted">${esc(t.email)}, ${when(ms(t.createdAt))}</p><div class="pills">${sel('status', [['open', 'Open'], ['waiting', 'Waiting on user'], ['fixed', 'Fixed'], ['closed', 'Closed']])}${sel('priority', [['Medium', 'Medium'], ['High', 'High'], ['Low', 'Low']])}${sel('assignee', [['', 'Unassigned'], ...members().map((m) => [m, m])])}</div>
-      <p class="msg">${esc(t.message)}</p>${(t.messages || []).map((m) => `<p class="msg ${m.type}">${esc(m.text)}<small>${esc(m.who)}, ${m.type === 'note' ? 'internal note' : 'reply'}, ${when(m.at)}</small></p>`).join('')}
-      <select class="pill" aria-label="Quick reply" onchange="document.getElementById('r-text').value=this.value">${options([['', 'Quick reply'], ['Thanks for reaching out. We are looking into it.', 'Looking into it'], ['Could you tell us the file type and browser you used?', 'Ask for details'], ['This is now fixed. Please try again.', 'Fixed']], '')}</select><textarea id="r-text" rows="4" placeholder="Write a reply or note" aria-label="Reply"></textarea><div class="add"><button class="top-btn primary" onclick="Pages.send('reply')">Reply by email</button><button class="top-btn" onclick="Pages.send('note')">Save internal note</button></div>`;
+      <p class="msg">${esc(t.message)}</p>${[...(t.messages || []), ...(s.notes[t.id] || [])].sort((a, b) => a.at - b.at).map((m) => `<p class="msg ${m.type}">${esc(m.text)}<small>${esc(m.who)}, ${{ note: 'internal note', customer: 'from user' }[m.type] || 'sent to user'}, ${when(m.at)}</small></p>`).join('')}
+      <select class="pill" aria-label="Quick reply" onchange="document.getElementById('r-text').value=this.value">${options([['', 'Quick reply'], ['Thanks for reaching out. We are looking into it.', 'Looking into it'], ['Could you tell us the file type and browser you used?', 'Ask for details'], ['This is now fixed. Please try again.', 'Fixed']], '')}</select><textarea id="r-text" rows="4" placeholder="Write a reply or note" aria-label="Reply"></textarea><div class="add"><button class="top-btn primary" onclick="Pages.send('reply')">Reply by email</button><button class="top-btn" onclick="Pages.send('update')"${t.uid ? '' : ' disabled title="Sent without an account, so use email"'}>Update user</button><button class="top-btn" onclick="Pages.send('note')">Save internal note</button>${t.uid ? `<button class="top-btn" onclick="Pages.update('canReply', ${!t.canReply})">${t.canReply ? 'Stop user replies' : 'Allow user to reply'}</button>` : ''}</div>`;
   }
   function support() {
     const t = ZX.tickets;
@@ -83,6 +83,11 @@
       <details class="panel" id="new"><summary>New ticket (for an email you received)</summary><div class="add"><input id="n-email" type="email" placeholder="User email" aria-label="User email"><input id="n-sub" class="grow" placeholder="Subject" aria-label="Subject"></div><textarea id="n-msg" rows="3" placeholder="What they said" aria-label="Message"></textarea><button class="top-btn primary" onclick="Pages.create()">Create ticket</button></details>`;
     animate();
   }
+
+  db.collection('ticket_notes').onSnapshot((q) => {
+    s.notes = Object.fromEntries(q.docs.map((d) => [d.id, d.data().items || []]));
+    if (document.body.dataset.view === 'support' && !$('r-text')?.value) support();
+  }, (e) => console.error(e));
 
   Object.assign(draw, { activity, users, support });
   const list = { activity: feedRows, users: userRows, support: ticketRows };
@@ -103,7 +108,18 @@
     status: (k) => { s.status = k; support(); },
     open: (id) => { s.ticket = id; support(); },
     update: (k, v) => { const t = ZX.tickets.find((x) => x.id === s.ticket); write(async () => { await db.collection('tickets').doc(t.id).update({ [k]: v }); t[k] = v; }, 'Ticket updated'); },
-    send: (type) => { const t = ZX.tickets.find((x) => x.id === s.ticket), text = $('r-text').value.trim(); if (!text) return; const messages = [...(t.messages || []), { type, text, who: me(), at: Date.now() }]; if (type === 'reply') location.href = `mailto:${encodeURIComponent(t.email)}?subject=${encodeURIComponent('Re: ' + t.subject)}&body=${encodeURIComponent(text)}`; write(async () => { await db.collection('tickets').doc(t.id).update({ messages }); t.messages = messages; }, type === 'note' ? 'Note saved' : 'Reply recorded'); },
+    send: (type) => {
+      const t = ZX.tickets.find((x) => x.id === s.ticket), text = $('r-text').value.trim();
+      if (!text) return;
+      const m = { type: type === 'note' ? 'note' : 'reply', text, who: me(), at: Date.now() };
+      const add = firebase.firestore.FieldValue.arrayUnion(m); // never overwrites a message sent meanwhile
+      if (type === 'reply') location.href = `mailto:${encodeURIComponent(t.email)}?subject=${encodeURIComponent('Re: ' + t.subject)}&body=${encodeURIComponent(text)}`;
+      write(async () => {
+        if (type === 'note') await db.collection('ticket_notes').doc(t.id).set({ items: add }, { merge: true });
+        else await db.collection('tickets').doc(t.id).update({ messages: add });
+        $('r-text').value = '';
+      }, { note: 'Note saved', update: 'Sent to user', reply: 'Reply recorded' }[type]);
+    },
     create: () => { const t = { email: $('n-email').value.trim(), subject: $('n-sub').value.trim(), message: $('n-msg').value.trim(), status: 'open', priority: 'Medium', assignee: '', source: 'email', createdAt: Date.now() }; if (!t.email || !t.subject) return showToast('Add an email and subject', 'error'); write(async () => { const r = await db.collection('tickets').add(t); ZX.tickets.unshift({ id: r.id, ...t }); s.ticket = r.id; }, 'Ticket created'); },
     export: () => { const v = document.body.dataset.view; if (v === 'users') csv('users', [['Email', 'Plan', 'Joined', 'Opted in'], ...shown().map((u) => [u.email, PLANS[plan(u)], iso(new Date(ms(u.createdAt))), u.marketingOptIn ? 'Yes' : 'No'])]); else if (v === 'support') csv('tickets', [['Subject', 'Email', 'Status', 'Assigned'], ...inbox().map((t) => [t.subject, t.email, t.status, t.assignee])]); else csv('activity', [['When', 'What'], ...feed().map((r) => [when(r[0]), r[1]])]); },
   };

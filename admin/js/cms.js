@@ -156,7 +156,8 @@ async function loadPosts() {
     hideLoadingState();
   } catch (error) {
     console.error('Error loading posts:', error);
-    showToast('Failed to load posts', 'error');
+    // Roles without blog access are refused by the rules, which is expected
+    if (!/permission/i.test(`${error.code} ${error.message}`)) showToast('Failed to load posts', 'error');
     hideLoadingState();
   }
 }
