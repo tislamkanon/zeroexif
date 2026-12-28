@@ -10,7 +10,7 @@
   const face = (p) => (/^data:image\/jpeg;base64,[\w+\/=]+$/.test(p.photo || '') ? `<img class="avatar" src="${p.photo}" alt="">` : `<b class="avatar">${esc(p.name[0])}</b>`);
   const ms = (v) => v?.toMillis ? v.toMillis() : Number(new Date(v || 0));
   const iso = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  let tasks = [], tasksLoaded = false, posts = [], users = [], tickets = [];
+  let tasks = [], tasksLoaded = false, posts = [], users = [], tickets = [], staff = [];
   const f = { view: 'all', level: '', due: '', q: '' };
   const day = (n) => iso(new Date(Date.now() + n * 864e5));
   const nice = (d) => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -22,7 +22,7 @@
   const item = (v, label, icon) => `<button class="nav-item" data-view="${v}" onclick="switchView('${v}')">${ico(icon)}<span class="nav-item-text">${label}</span></button>`;
   const blog = $('.nav-item[data-view="posts"]'), alerts = $('.nav-item[data-view="alerts"]');
   [...nav.children].forEach((c) => (c.style.display = 'none'));
-  nav.insertAdjacentHTML('beforeend', `<div id="nav-a">${item('dashboard', 'Dashboard', 'house')}${item('tasks', 'Tasks', 'briefcase')}${item('activity', 'Activity', 'trend-up')}${item('users', 'Users', 'users', 'users')}</div><div class="nav-group">Management</div><div id="nav-b">${item('support', 'Support', 'lifebuoy', 'support')}</div>`);
+  nav.insertAdjacentHTML('beforeend', `<div id="nav-a">${item('dashboard', 'Dashboard', 'house')}${item('tasks', 'Tasks', 'briefcase')}${item('activity', 'Activity', 'trend-up')}${item('users', 'Users', 'users', 'users')}</div><div class="nav-group">Management</div><div id="nav-b">${item('support', 'Support', 'headset', 'support')}</div>`);
   for (const [btn, label, icon] of [[alerts, 'Alert Bar', 'megaphone'], [blog, 'Blog', 'article']]) {
     if (!btn) continue;
     $('i', btn).outerHTML = ico(icon);
@@ -64,7 +64,7 @@
     const step = (t) => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }));
-  const row = (t) => `<div class="task${t.done ? ' done' : ''}"><input type="checkbox" aria-label="Done" ${t.done ? 'checked' : ''} onchange="Shell.tick('${t.id}')"><span>${esc(t.title)}</span><em class="lv-${t.level}">${t.level}</em><em class="${!t.done && t.due < iso() ? 'late' : ''}">${t.due ? nice(t.due) : 'No date'}</em><b class="avatar" title="${esc(t.who)}">${esc((t.who || '?')[0])}</b><button aria-label="Delete" onclick="Shell.del('${t.id}')">${ico('trash')}</button></div>`;
+  const row = (t) => `<div class="task tk-row${t.done ? ' done' : ''}"><input type="checkbox" aria-label="Done" ${t.done ? 'checked' : ''} onchange="Shell.tick('${t.id}')"><span class="tk-title">${esc(t.title)}</span><em class="tag lv-${t.level}">${ico('flag')} ${t.level}</em><em class="tag ${!t.done && t.due && t.due < iso() ? 'late' : ''}">${ico('calendar-blank')} ${t.due ? nice(t.due) : 'No date'}</em><span class="tk-who"><b class="avatar">${esc((t.who || '?')[0])}</b><small>${esc(t.who || 'Nobody')}</small></span><button aria-label="Delete" onclick="Shell.del('${t.id}')">${ico('trash')}</button></div>`;
   const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9');
 
   function signupChart() {
@@ -83,7 +83,7 @@
     const big = (l, v, i, to) => `<button class="stat" onclick="switchView('${to}')">${ico(i)}<span>${l}</span>${num(v)}</button>`;
     const pending = tasks.filter((t) => !t.done).sort(byDue).slice(0, 6);
     $('#dash').innerHTML = `<div class="hero"><div><small>${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</small><h1>Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}, ${esc(profile().name.split(' ')[0])}</h1><p class="mini"><span>${c.today} due today</span><span>${c.over} overdue</span><span>${c.done} completed this week</span></p></div>
-      <div class="stats">${big('Users signed up', users.length, 'users', 'users')}${big('Pro users', users.filter((u) => u.plan === 'pro').length, 'crown', 'users')}${big('Open requests', tickets.filter((t) => !['closed', 'fixed'].includes(t.status)).length, 'lifebuoy', 'support')}${big('Blogs published', posts.filter((p) => p.published).length, 'article', 'posts')}${big('Blog views', posts.reduce((n, p) => n + (p.views || 0), 0), 'eye', 'posts')}</div></div>
+      <div class="stats">${big('Users signed up', users.length, 'users', 'users')}${big('Pro users', users.filter((u) => u.plan === 'pro').length, 'crown', 'users')}${big('Open requests', tickets.filter((t) => !['closed', 'fixed'].includes(t.status)).length, 'headset', 'support')}${big('Blogs published', posts.filter((p) => p.published).length, 'article', 'posts')}${big('Blog views', posts.reduce((n, p) => n + (p.views || 0), 0), 'eye', 'posts')}</div></div>
       <div class="duo">${signupChart()}${viewsChart()}</div><section class="panel"><h3>Pending tasks</h3>${pending.map(row).join('') || '<p class="muted">Nothing pending.</p>'}</section>`;
     notes(); animate();
   }
@@ -114,7 +114,7 @@
     ].filter((n) => n && n[0] > cleared && n[0] <= now).sort((a, b) => b[0] - a[0]).slice(0, 12);
     const unread = list.filter((n) => n[0] > seen).length;
     $('#dot').hidden = !unread;
-    $('#note-list').innerHTML = `<header><b>Notifications</b><button onclick="event.stopPropagation();Shell.read()">Mark all as read</button><button onclick="event.stopPropagation();Shell.clearNotes()">Clear</button></header>` + (list.map(([t, text]) => `<p class="${t > seen ? 'new' : ''}">${ico(/ticket/i.test(text) ? 'lifebuoy' : /task/i.test(text) ? 'clock' : /alert/i.test(text) ? 'megaphone' : 'user-plus')}<span>${esc(text)}<small>${ago(t)}</small></span></p>`).join('') || '<p>No notifications yet.</p>');
+    $('#note-list').innerHTML = `<header><b>Notifications</b><button onclick="event.stopPropagation();Shell.read()">Mark all as read</button><button onclick="event.stopPropagation();Shell.clearNotes()">Clear</button></header>` + (list.map(([t, text]) => `<p class="${t > seen ? 'new' : ''}">${ico(/ticket/i.test(text) ? 'headset' : /task/i.test(text) ? 'clock' : /alert/i.test(text) ? 'megaphone' : 'user-plus')}<span>${esc(text)}<small>${ago(t)}</small></span></p>`).join('') || '<p>No notifications yet.</p>');
   }
 
   function matching() {
@@ -147,7 +147,7 @@
     $('#tasks-view').innerHTML = `<div class="hero"><label class="search">${ico('magnifying-glass')}<input placeholder="Search tasks, events" value="${esc(f.q)}" oninput="Shell.search(this.value)"></label><div class="split"><div><small>${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</small><h1>Tasks</h1><p class="mini"><span>${c.over} overdue</span><span>${c.open} open</span></p></div>
       <div class="stats">${count('over', 'Overdue', c.over, oldest, 'flag')}${count('today', 'Due today', c.today, high ? `${high} high priority` : 'None high priority', 'clock')}${count('week', 'Next 7 days', soon, `Through ${nice(day(7))}`, 'calendar-blank')}${count('done', 'Completed task', c.done, `${Math.round((c.done / Math.max(1, c.done + c.open)) * 100)}% of ${c.done + c.open}`, 'check')}</div></div></div>
       <div class="pills">${tab('all', 'All')}${tab('mine', 'Mine')}${sel('level', [['', 'Any priority'], ['High', 'High'], ['Medium', 'Medium'], ['Low', 'Low']])}${sel('due', [['', 'Any due date'], ['over', 'Overdue'], ['today', 'Today'], ['week', 'Next 7 days'], ['done', 'Completed task']])}</div>
-      <div class="panel add"><input id="t-title" placeholder="Add a task" onkeydown="if(event.key==='Enter')Shell.add()"><input id="t-due" type="date" value="${today}" aria-label="Due date"><select id="t-level" aria-label="Level"><option>Low</option><option selected>Medium</option><option>High</option></select><input id="t-who" value="${esc(profile().name)}" aria-label="Assign to"><button class="top-btn primary" onclick="Shell.add()">Add task</button></div>
+      <div class="panel add"><input id="t-title" placeholder="Add a task" onkeydown="if(event.key==='Enter')Shell.add()"><input id="t-due" type="date" value="${today}" aria-label="Due date"><select id="t-level" aria-label="Level"><option>Low</option><option selected>Medium</option><option>High</option></select><select id="t-who" aria-label="Assign to">${[...new Set([profile().name, ...staff])].map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select><button class="top-btn primary" onclick="Shell.add()">Add task</button></div>
       <div class="panel" id="t-list"></div>`;
     taskList(); animate();
   }
@@ -169,7 +169,7 @@
     const field = (k, l) => `<label>${l}<input id="s-${k}" value="${esc(p[k])}"></label>`;
     $('#settings-view').innerHTML = hero('ZeroExif · settings', 'Settings', '<p>Your profile and how the admin looks.</p>')
       + `<div class="settings"><div class="panel tabs">${t('profile', 'Profile', 'Name, title, email', 'user')}${t('look', 'Appearance', 'Theme', 'moon')}</div><div class="panel">${tab === 'profile'
-        ? `<h3>Profile</h3><p class="muted">Used for your greeting and task assignments. Saved on this device.</p><div class="photo">${face(p)}<label class="top-btn">Upload photo<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="Shell.photo(this.files[0])"></label></div><div class="fields">${field('name', 'Full name')}${field('title', 'Job title')}${field('email', 'Work email')}</div><button class="top-btn primary" onclick="Shell.saveProfile()">Save changes</button>`
+        ? `<h3>Profile</h3><p class="muted">Used for your greeting and task assignments. Saved on this device.</p><div class="pw"><span>Password</span><button class="top-btn" onclick="Shell.resetPassword()">${ico('key')} Email me a reset link</button></div><div class="photo">${face(p)}<label class="top-btn">Upload photo<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="Shell.photo(this.files[0])"></label></div><div class="fields">${field('name', 'Full name')}${field('title', 'Job title')}${field('email', 'Work email')}</div><button class="top-btn primary" onclick="Shell.saveProfile()">Save changes</button>`
         : `<h3>Appearance</h3><p class="muted">Currently ${dark ? 'dark' : 'light'}.</p><button class="top-btn" onclick="toggleTheme();Shell.settings('look')">Switch theme</button>`}</div></div>`;
   }
 
@@ -216,12 +216,15 @@
     read: () => { try { localStorage.setItem('zx-seen', Date.now()); } catch { /* storage blocked */ } notes(); },
     photo: (file) => { if (!file) return; const img = new Image(); img.onload = () => { const c = Object.assign(document.createElement('canvas'), { width: 160, height: 160 }), m = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 160, 160); URL.revokeObjectURL(img.src); try { localStorage.setItem('zx-admin-profile', JSON.stringify({ ...profile(), photo: c.toDataURL('image/jpeg', 0.85) })); } catch { return showToast('Could not save the photo', 'error'); } userRow(); settings(); }; img.onerror = () => showToast('That file is not an image', 'error'); img.src = URL.createObjectURL(file); },
     settings,
+    resetPassword: () => firebase.auth().sendPasswordResetEmail(firebase.auth().currentUser.email)
+      .then(() => showToast('Reset link sent to your email', 'success'))
+      .catch((e) => { console.error(e); showToast('Could not send the reset email', 'error'); }),
     set: (k, v) => { f[k] = v; tasksPage(); },
     due: (k) => { f.due = f.due === k ? '' : k; tasksPage(); },
     search: (q) => { f.q = q.trim().toLowerCase(); taskList(); },
     csvTasks: () => csv('tasks', [['Task', 'Due', 'Priority', 'Assigned to', 'Status'], ...tasks.map((t) => [t.title, t.due, t.level, t.who, t.done ? 'Done' : 'Open'])]),
     clearDone: () => { if (tasks.some((t) => t.done) && confirm('Remove all completed tasks?')) saveTasks(tasks.filter((t) => !t.done)); },
-    add: () => { const title = $('#t-title').value.trim(); if (title) saveTasks([{ id: Date.now().toString(36), title, due: $('#t-due').value, level: $('#t-level').value, who: $('#t-who').value.trim(), done: false, doneAt: 0 }, ...tasks]); },
+    add: () => { const title = $('#t-title').value.trim(); if (title) saveTasks([{ id: Date.now().toString(36), title, due: $('#t-due').value, level: $('#t-level').value, who: $('#t-who').value, done: false, doneAt: 0 }, ...tasks]); },
     tick: (id) => saveTasks(tasks.map((t) => (t.id === id ? { ...t, done: !t.done, doneAt: t.done ? 0 : Date.now() } : t))),
     del: (id) => { if (confirm('Delete this task?')) saveTasks(tasks.filter((t) => t.id !== id)); },
     saveProfile: () => { const p = { name: $('#s-name').value.trim() || 'Kanon', title: $('#s-title').value.trim(), email: $('#s-email').value.trim(), photo: profile().photo }; try { localStorage.setItem('zx-admin-profile', JSON.stringify(p)); } catch { return showToast('Could not save', 'error'); } userRow(); showToast('Profile saved', 'success'); },
@@ -242,6 +245,7 @@
     db.collection('site_config').doc('alerts').get().then((d) => { alertsList = d.data()?.items || []; if (document.body.dataset.view === 'dashboard') notes(); }).catch(console.error);
     userRow();
     const all = async (n) => (await db.collection(n).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
+    all('staff').then((list) => { staff = list.map((m) => m.name); if (document.body.dataset.view === 'tasks') tasksPage(); }).catch(console.error);
     Promise.allSettled([taskDoc().get(), all('blog_posts'), all('users'), all('tickets'), db.collection('site_config').doc('alerts').get()]).then(([t, p, u, k, al]) => {
       if (t.value) { tasks = t.value.data()?.items || []; tasksLoaded = true; } else showToast('Could not load tasks', 'error');
       posts = p.value || []; users = u.value || []; tickets = k.value || []; alertsList = al.value?.data()?.items || [];

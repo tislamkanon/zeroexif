@@ -66,16 +66,34 @@
     };
   }
 
+  // Tells the Team page who is online, and signs out a deactivated account straight away
+  let watching = false;
+  function presence(user) {
+    if (watching) return;
+    watching = true;
+    const ref = firebase.firestore().collection('staff').doc(user.uid);
+    const beat = () => { if (!document.hidden) ref.update({ lastActive: Date.now(), lastLogin: Date.parse(user.metadata.lastSignInTime) }).catch(console.error); };
+    beat();
+    setInterval(beat, 60000);
+    ref.onSnapshot((d) => { if (!d.exists || d.data().disabled) window.logout(); }, () => window.logout());
+  }
+
   let denied = false;
   auth.onAuthStateChanged(async (user) => {
     let me = null;
     try { me = user ? await access(user) : null; } catch (e) { console.error(e); }
+    if (me?.disabled) {
+      denied = false;
+      await auth.signOut();
+      return onLogin ? fail('This staff account is deactivated.') : location.replace('/login');
+    }
     if (me?.role) {
       if (me.mustChange) return onLogin ? askNewPassword(user) : location.replace('/login');
       const changed = useProfile(user, me);
       if (onLogin) return location.replace('/');
       if (changed) return location.reload(); // redraw with the right name and picture
       ready(me.role);
+      if (me.role !== 'owner') presence(user);
       document.documentElement.style.visibility = '';
       return;
     }

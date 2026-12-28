@@ -23,7 +23,7 @@
     '<button class="nav-item" data-view="pricing" onclick="switchView(\'pricing\'); Pricing.load(); document.getElementById(\'header-title\').textContent=\'Pricing\'"><i class="pi" style="--i:url(https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/tag.svg)"></i><span class="nav-item-text">Pricing</span></button>');
   const form = document.getElementById('pricing-form');
   const saveBtn = document.getElementById('pricing-save');
-  let loaded = false;
+  let loaded = false, current = 'zero';
   saveBtn.onclick = () => save();
   document.getElementById('pricing-reset').onclick = () => render(DEFAULTS);
 
@@ -37,6 +37,13 @@
         : section(`Price: ${esc(x.label)}`, 'Shown on the pricing page.', `<div class="pr-row">${field('Price (USD)', 'price', x.price, 'number')}${field('Text after price', 'unit', x.unit)}</div>${field('Checkout link (https)', 'url', x.url, 'url')}`)
           + section('Offer', 'Price 0 means no offer.', `<div class="pr-row">${field('Offer price', 'sale', x.sale, 'number')}${field('Offer text', 'offer', x.offer)}</div><div class="pr-row">${field('Starts', 'start', x.start, 'date')}${field('Ends', 'end', x.end, 'date')}</div><div class="pr-row">${select('Offer font', 'font', x.font, [['', 'Site font'], ['serif', 'Serif'], ['mono', 'Typewriter'], ['rounded', 'Rounded'], ['bold', 'Heavy']])}${field('Text size (12 to 32 px)', 'size', x.size || 14, 'number')}</div><div class="pr-row">${select('Color', 'colorMode', x.color ? 'custom' : '', [['', 'Theme color'], ['custom', 'Custom']])}${field('Custom color', 'color', x.color || '#2f7df6', 'color')}</div>`)}</div>`).join('')}
     </div>`).join('');
+    form.insertAdjacentHTML('afterbegin', `<div class="pr-tabs">${plans.map((p) => `<button type="button" data-tab="${esc(p.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${({ zero: 'M14 3H6v18h12V7zM14 3v4h4', dash: 'M13 2 4 14h7l-1 8 9-12h-7z', pro: 'M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z' })[p.id]}"/></svg>${esc(p.name)}</button>`).join('')}</div>`);
+    const show = (id) => {
+      form.querySelectorAll('[data-plan]').forEach((c) => { c.hidden = c.dataset.plan !== id; });
+      form.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === (current = id)));
+    };
+    form.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => show(b.dataset.tab); });
+    show(current);
   }
 
   function read() {

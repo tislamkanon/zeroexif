@@ -1,4 +1,4 @@
-// Redeem codes: create, disable, delete and see who used them.
+// Prepaid codes: create, disable, delete and see who used them.
 (function () {
   const PLANS = { pass: ['Dash', 2], monthly: ['Pro monthly', 30], annual: ['Pro yearly', 365] };
   const col = () => db.collection('codes');
@@ -13,18 +13,19 @@
 
   document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/css/pricing-admin.css">');
   document.querySelector('.cms-view').parentElement.insertAdjacentHTML('beforeend', `<section class="cms-view" id="codes-view">
-    <div class="view-header"><div class="view-header-row"><div><h2>Redeem codes</h2><p>Giveaways and promotions.</p></div></div></div>
+    <div class="view-header"><div class="view-header-row"><div><h2>Prepaid codes</h2><p>Codes to sell through shops or give away.</p></div></div></div>
     <div class="pr-card"><h2>New code</h2><div class="pr-row">
       ${f('Code (empty = random)', '<input id="c-code" maxlength="30">')}
       ${f('Plan', `<select id="c-plan">${Object.entries(PLANS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select>`)}
       ${f('Days of access', '<input id="c-days" type="number" min="1" value="2">')}
       ${f('Total uses (one per account)', '<input id="c-max" type="number" min="1" value="1">')}
       ${f('Redeem before (empty = never)', '<input id="c-exp" type="date">')}
+      ${f('How many random codes (for resellers)', '<input id="c-qty" type="number" min="1" max="500" value="1">')}
       ${f('Note (only you see this)', '<input id="c-note">')}
     </div><button class="btn btn-primary" id="c-create" style="margin-bottom:12px">Create code</button></div>
     <div class="pr-card" id="c-list">Loading...</div></section>`);
   (document.querySelector('#nav-b') || document.querySelector('.sidebar-nav')).insertAdjacentHTML('beforeend',
-    '<button class="nav-item" data-view="codes" onclick="switchView(\'codes\'); Codes.load(); document.getElementById(\'header-title\').textContent=\'Redeem codes\'"><i class="pi" style="--i:url(https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/ticket.svg)"></i><span class="nav-item-text">Redeem codes</span></button>');
+    '<button class="nav-item" data-view="codes" onclick="switchView(\'codes\'); Codes.load(); document.getElementById(\'header-title\').textContent=\'Prepaid codes\'"><i class="pi" style="--i:url(https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/ticket.svg)"></i><span class="nav-item-text">Prepaid codes</span></button>');
 
   const $ = (id) => document.getElementById(id);
   $('c-plan').onchange = () => { $('c-days').value = PLANS[$('c-plan').value][1]; };
@@ -33,30 +34,51 @@
     try {
       const rows = (await col().get()).docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
       const today = new Date().toLocaleDateString('en-CA');
-      $('c-list').innerHTML = !rows.length ? '<p>No codes yet.</p>' : `<div class="pr-table"><table><tr><th>Code</th><th>Plan</th><th>Used</th><th>Redeem before</th><th>Status</th><th>Note</th><th></th></tr>${rows.map((r) => {
+      const icon = (n) => `<i class="pi" style="--i:url(https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/${n}.svg)"></i>`;
+      $('c-list').innerHTML = !rows.length ? '<p>No codes yet.</p>' : `<div class="pr-table"><table class="zx-table"><thead><tr><th>Code</th><th>Plan</th><th>Used</th><th>Redeem before</th><th>Status</th><th>Note</th><th>Actions</th></tr></thead><tbody>${rows.map((r) => {
         const status = !r.active ? 'Disabled' : r.expires && r.expires < today ? 'Expired' : r.used >= r.maxUses ? 'Used up' : 'Active';
-        const b = (act, text) => `<button class="btn btn-secondary" data-act="${act}" data-id="${esc(r.id)}">${text}</button>`;
-        return `<tr><td><code>${esc(r.id)}</code></td><td>${esc(PLANS[r.planType]?.[0])}, ${esc(r.days)}d</td><td>${esc(r.used)}/${esc(r.maxUses)}</td><td>${dmy(r.expires)}</td><td>${status}</td><td>${esc(r.note)}</td>
-          <td class="pr-actions">${b('copy', 'Copy')}${b('who', 'Who')}${b('toggle', r.active ? 'Disable' : 'Enable')}${b('delete', 'Delete')}</td></tr>`;
-      }).join('')}</table></div>`;
+        const b = (act, name, title) => `<button class="action-btn" title="${title}" aria-label="${title}" data-act="${act}" data-id="${esc(r.id)}" data-on="${r.active}">${icon(name)}</button>`;
+        return `<tr><td data-l="Code">${icon('ticket')} <code>${esc(r.id)}</code></td><td data-l="Plan"><span class="tag plan-${r.planType}">${esc(PLANS[r.planType]?.[0])} · ${esc(r.days)}d</span></td><td data-l="Used">${esc(r.used)}/${esc(r.maxUses)}<progress max="${esc(r.maxUses)}" value="${esc(r.used)}"></progress></td><td data-l="Redeem before">${dmy(r.expires)}</td><td data-l="Status"><span class="tag dot ${{ Active: 'ok', 'Used up': 'warn', Disabled: 'muted-tag', Expired: 'late' }[status]}">${status}</span></td><td data-l="Note">${esc(r.note) || '-'}</td>
+          <td class="pr-actions">${b('copy', 'copy', 'Copy')}${b('who', 'users', 'Who used it')}${b('toggle', r.active ? 'pause' : 'play', r.active ? 'Disable' : 'Enable')}${b('delete', 'trash', 'Delete')}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
     } catch (e) { console.error(e); $('c-list').textContent = 'Could not load codes.'; }
   }
 
   $('c-create').onclick = async () => {
-    const id = $('c-code').value.trim().toUpperCase() || random();
+    const custom = $('c-code').value.trim().toUpperCase(), qty = Number($('c-qty').value);
     const days = Number($('c-days').value), maxUses = Number($('c-max').value), expires = $('c-exp').value;
-    if (!/^[A-Z0-9-]{4,30}$/.test(id)) return showToast('Code: 4 to 30 letters, numbers or -', 'error');
+    if (custom && !/^[A-Z0-9-]{4,30}$/.test(custom)) return showToast('Code: 4 to 30 letters, numbers or -', 'error');
     if (!Number.isInteger(days) || days < 1 || !Number.isInteger(maxUses) || maxUses < 1) return showToast('Days and uses must be whole numbers above 0', 'error');
+    if (!Number.isInteger(qty) || qty < 1 || qty > 500) return showToast('Make 1 to 500 codes at a time', 'error');
+    if (custom && qty > 1) return showToast('Leave the code empty to make several', 'error');
     if (expires && expires < new Date().toLocaleDateString('en-CA')) return showToast('That date is in the past', 'error');
     $('c-create').disabled = true;
+    const data = { planType: $('c-plan').value, days, maxUses, used: 0, expires, active: true, note: $('c-note').value.trim(), createdAt: Date.now() };
+    const made = [];
     try {
-      if ((await col().doc(id).get()).exists) return showToast('That code already exists', 'error');
-      await col().doc(id).set({ planType: $('c-plan').value, days, maxUses, used: 0, expires, active: true, note: $('c-note').value.trim(), createdAt: Date.now() });
+      if (custom && (await col().doc(custom).get()).exists) return showToast('That code already exists', 'error');
+      for (let n = 0; n < qty; n++) {
+        const id = custom || random();
+        await col().doc(id).set(data);
+        made.push(id);
+      }
       $('c-code').value = $('c-note').value = '';
-      showToast(`Created ${id}`, 'success');
+      $('c-qty').value = 1;
+      showToast(qty > 1 ? `Created ${qty} codes` : `Created ${made[0]}`, 'success');
+    } catch (e) {
+      console.error(e);
+      showToast(`Stopped after ${made.length} codes`, 'error');
+    } finally {
+      // Several codes are downloaded as a list to hand to a seller
+      if (made.length > 1) {
+        const rows = [['Code', 'Plan', 'Days', 'Redeem before'], ...made.map((id) => [id, PLANS[data.planType][0], days, expires ? dmy(expires) : 'Never'])];
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' })), download: `zeroexif-codes-${Date.now()}.csv` });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      $('c-create').disabled = false;
       await load();
-    } catch (e) { console.error(e); showToast('Could not create the code', 'error'); }
-    finally { $('c-create').disabled = false; }
+    }
   };
 
   $('c-list').onclick = async (e) => {
@@ -70,9 +92,9 @@
         b.closest('tr').insertAdjacentHTML('afterend', `<tr><td colspan="7">${list.map(esc).join('<br>') || 'Nobody yet'}</td></tr>`);
         return void (b.disabled = true);
       }
-      if (act === 'toggle') await col().doc(id).update({ active: b.textContent === 'Enable' });
+      if (act === 'toggle') await col().doc(id).update({ active: b.dataset.on !== 'true' });
       if (act === 'delete') {
-        if (b.textContent !== 'Sure?') return void (b.textContent = 'Sure?');
+        if (b.textContent.trim() !== 'Sure?') return void (b.textContent = 'Sure?');
         await col().doc(id).delete();
       }
       await load();

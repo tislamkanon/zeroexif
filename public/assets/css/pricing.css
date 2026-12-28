@@ -42,5 +42,5 @@
 .redeem [role=status]:empty{display:none}
 .redeem .ok{color:var(--green)}
 .redeem .bad{color:var(--destructive-bg)}
-.pricing h2 .ico{margin-right:.5rem;vertical-align:-.12em}
+.pricing h2 .ico{margin-right:.5rem;vertical-align:- middle}
 @media (min-width:1024px){.trust{flex-wrap:wrap;justify-content:flex-start}}

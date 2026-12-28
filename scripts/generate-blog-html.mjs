@@ -345,6 +345,7 @@ function page({ title, description, path, image, imageAlt, body, schema = [], ty
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/zeroexif-icon.svg">
   <meta name="description" content="${esc(description)}">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#FFFBF2" media="(prefers-color-scheme: light)">
@@ -363,7 +364,6 @@ function page({ title, description, path, image, imageAlt, body, schema = [], ty
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">
   ${img ? `<meta property="og:image" content="${esc(abs(img))}">\n  <meta property="og:image:alt" content="${esc(imageAlt || title)}">\n  <meta name="twitter:image" content="${esc(abs(img))}">` : ""}
-  <link rel="icon" href="data:,">
 
     <script>
       (function () {

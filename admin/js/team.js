@@ -19,10 +19,19 @@
   async function load() {
     try {
       const rows = (await col().get()).docs.map((d) => ({ id: d.id, ...d.data() }));
-      $('t-list').innerHTML = !rows.length ? '<p>No staff yet.</p>' : `<div class="pr-table"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>${rows.map((r) => `<tr>
-        <td>${esc(r.name)}</td><td>${esc(r.email)}</td><td><select data-role="${esc(r.id)}">${options(r.role)}</select></td>
-        <td>${r.mustChange ? 'Waiting for first sign-in' : 'Active'}</td>
-        <td class="pr-actions"><button class="btn btn-secondary" data-reset="${esc(r.email)}">Reset password</button><button class="btn btn-secondary" data-remove="${esc(r.id)}">Remove</button></td></tr>`).join('')}</table></div>`;
+      const icon = (n) => `<i class="pi" style="--i:url(https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/${n}.svg)"></i>`;
+      const when = (ms) => (ms ? new Date(ms).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never');
+      const tag = (cls, text) => `<span class="tag dot ${cls}">${text}</span>`;
+      $('t-list').innerHTML = !rows.length ? '<p>No staff yet.</p>' : `<div class="pr-table"><table class="zx-table"><thead><tr><th>Member</th><th>Role</th><th>Presence</th><th>Last signed in</th><th>Last active</th><th>Account status</th><th>Actions</th></tr></thead><tbody>${rows.map((r) => {
+        const online = !r.disabled && Date.now() - r.lastActive < 150000;
+        const act = (attr, name, title) => `<button class="action-btn" title="${title}" aria-label="${title}" ${attr}>${icon(name)}</button>`;
+        return `<tr><td data-l="Member"><span class="who"><b class="avatar">${esc((r.name || '?')[0])}</b><span>${esc(r.name)}<small>${esc(r.email)}</small></span></span></td>
+          <td data-l="Role"><select data-role="${esc(r.id)}" aria-label="Role">${options(r.role)}</select></td>
+          <td data-l="Presence">${online ? tag('ok', 'Online') : tag('muted-tag', 'Offline')}</td>
+          <td data-l="Last signed in">${when(r.lastLogin)}</td><td data-l="Last active">${when(r.lastActive)}</td>
+          <td data-l="Account status">${r.disabled ? tag('late', 'Deactivated') : r.mustChange ? tag('warn', 'Pending') : tag('ok', 'Active')}</td>
+          <td class="pr-actions">${act(`data-reset="${esc(r.email)}"`, 'key', 'Send password reset')}${act(`data-toggle="${esc(r.id)}" data-off="${!!r.disabled}"`, r.disabled ? 'play' : 'pause', r.disabled ? 'Resume account' : 'Deactivate account')}${act(`data-remove="${esc(r.id)}"`, 'trash', 'Remove (click twice)')}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
     } catch (e) { console.error(e); $('t-list').textContent = 'Could not load the team.'; }
   }
 
@@ -89,12 +98,20 @@
       if (!b) return;
       try {
         if (b.dataset.reset) { await firebase.auth().sendPasswordResetEmail(b.dataset.reset); return showToast('Reset email sent', 'success'); }
-        if (b.textContent !== 'Sure?') return void (b.textContent = 'Sure?');
+        if (b.dataset.toggle) {
+          const resume = b.dataset.off === 'true';
+          await col().doc(b.dataset.toggle).update({ disabled: !resume });
+          showToast(resume ? 'Account resumed' : 'Account deactivated', 'success');
+          return load();
+        }
+        if (!b.classList.contains('sure')) return void b.classList.add('sure'); // second click removes
         await col().doc(b.dataset.remove).delete();
         await load();
       } catch (err) { console.error(err); showToast('That did not work', 'error'); }
     };
     load();
+    // Keep presence fresh while this page is open
+    setInterval(() => { if (document.body.dataset.view === 'team' && !document.hidden) load(); }, 60000);
   }
 
   window.zxRole.then((role) => {

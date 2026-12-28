@@ -8,7 +8,9 @@ const CSS_ = `.tk{display:flex;flex-direction:column;gap:.6rem;max-height:60vh;o
 .tk em{font-style:normal;font-size:.72rem;font-weight:700;padding:.15rem .55rem;border-radius:99px;background:#2563eb22;color:#2563eb}
 .tk em.waiting{background:#d9770622;color:#d97706}.tk em.fixed{background:#16a34a22;color:#16a34a}.tk em.closed{background:#8883;color:inherit}
 .tk p{margin:.6rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.tk p.reply{padding:.6rem .7rem;border-radius:8px;background:#16a34a18}`;
-const DOT = `.tk-reply{display:grid;gap:.5rem;margin-top:.7rem}.tk-reply textarea{width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit}
+const DOT = `#tickets-dialog,#tickets-dialog *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}
+.tk{padding-right:4px}
+.tk-reply{display:grid;gap:.5rem;margin-top:.7rem}.tk-reply textarea{width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit}
 #auth-profile{position:relative}
 body.zx-news #auth-profile::after,body.zx-news .tickets-item::after{content:"";width:.55rem;height:.55rem;border-radius:50%;background:#dc2626;flex:none}
 body.zx-news #auth-profile::after{position:absolute;top:.3rem;right:.3rem;box-shadow:0 0 0 2px var(--background)}
