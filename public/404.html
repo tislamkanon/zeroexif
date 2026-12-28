@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | ZeroExif</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/zeroexif-icon.svg">
+  <meta name="description" content="This page could not be found on ZeroExif.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFBF2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex">
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+        if (localStorage.getItem("zx-auth") === "1") document.documentElement.dataset.auth = "1";
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preload" href="/assets/fonts/nunito-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="/assets/css/how-it-works.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <style>
+    .nf { display: grid; gap: 1.5rem; padding-block: 2rem 3rem; }
+    .nf-scan { margin: 0; border-block: 1px solid var(--border); }
+    .nf-scan div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .75rem; }
+    .nf-scan div + div { border-top: 1px solid var(--border); }
+    .nf-scan dt { color: var(--muted-foreground); }
+    .nf-scan dd { margin: 0; text-align: right; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+    .nf-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .nf-actions a { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="container">
+
+      <!-- NAVBAR -->
+      <header class="site-header">
+        <nav class="nav" aria-label="Main">
+          <a href="/" class="brand type-fluid type-h1" aria-label="ZeroExif home">
+            <span class="logo" aria-hidden="true"></span>
+          </a>
+          <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-ghost btn-icon-lg theme-btn" type="button" aria-label="Toggle theme" data-tip="Toggle theme">
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <span class="sr-only">Toggle theme</span>
+            </button>
+            <div class="auth-out">
+              <button id="auth-signin" type="button" class="btn btn-link type-fluid type-button">Sign in</button>
+              <button id="auth-signup" type="button" class="btn btn-default type-fluid type-button">Sign up</button>
+            </div>
+            <div class="auth-in">
+              <button id="auth-profile" type="button" class="btn btn-ghost btn-icon-lg" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <!-- MAIN -->
+      <main>
+        <div class="nf">
+          <h1 class="type-fluid type-hero">We couldn’t find that page.</h1>
+          <p class="type-fluid type-body">The link may be old, or the address has a typo.</p>
+
+          <dl class="nf-scan type-fluid type-body">
+            <div><dt>Status</dt><dd>404, not found</dd></div>
+            <div><dt>Address</dt><dd id="nf-path">Unknown</dd></div>
+            <div><dt>Files affected</dt><dd>None</dd></div>
+          </dl>
+
+          <div class="nf-actions">
+            <a href="/" class="btn btn-default btn-lg type-fluid type-button">Clean a file</a>
+            <a href="/blog" class="btn btn-lg btn-outline-strong type-fluid type-button">Read the blog</a>
+          </div>
+        </div>
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="type-fluid type-footer muted">A healthier habit for sharing online.</p>
+        </div>
+      </footer>
+
+      <!-- SIDE NAV (wide screens) -->
+      <aside class="sidenav-d">
+        <div class="sidenav-d-inner">
+          <button id="to-top" type="button" class="btn btn-icon btn-top" aria-label="Scroll to top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          </button>
+          <nav class="sidenav-links" aria-label="Secondary">
+            <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+            <a href="/about" class="type-fluid type-sidenav">About</a>
+            <a href="/blog" class="type-fluid type-sidenav">Blog</a>
+            <a href="/pricing" class="type-fluid type-sidenav">Pricing</a>
+            <a href="/contact" class="type-fluid type-sidenav">Contact</a>
+            <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+            <a href="/refund" class="type-fluid type-sidenav">Refund Policy</a>
+            <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+            <div class="copyright">
+              <span class="type-fluid type-legal muted">&copy; <span data-year></span></span>
+              <span class="type-fluid type-legal muted pt-sm">ZeroExif. All rights reserved.</span>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- BOTTOM NAV (small screens) -->
+      <div class="sidenav-m">
+        <div class="copyright">
+          <span class="type-fluid type-legal muted">&copy;<span data-year></span></span>
+          <span class="type-fluid type-legal muted">ZeroExif. All rights reserved.</span>
+        </div>
+        <div class="sidenav-m-links">
+          <a href="/how-it-works" class="type-fluid type-sidenav">How it works</a>
+          <a href="/about" class="type-fluid type-sidenav">About</a>
+          <a href="/blog" class="type-fluid type-sidenav">Blog</a>
+          <a href="/pricing" class="type-fluid type-sidenav">Pricing</a>
+          <a href="/contact" class="type-fluid type-sidenav">Contact</a>
+          <a href="/terms" class="type-fluid type-sidenav">Terms</a>
+          <a href="/refund" class="type-fluid type-sidenav">Refund Policy</a>
+          <a href="/privacy" class="type-fluid type-sidenav">Privacy</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Small page script: theme toggle, year, scroll to top (script.js is only for the home page) -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var dark = matchMedia("(prefers-color-scheme: dark)");
+      var isDark = function () { return root.dataset.theme ? root.dataset.theme === "dark" : dark.matches; };
+
+      document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+      // textContent only: the address is untrusted input
+      document.getElementById("nf-path").textContent = location.pathname.slice(0, 80);
+
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var next = isDark() ? "light" : "dark";
+        var matchesBrowser = (next === "dark") === dark.matches;
+        var override = matchesBrowser ? null : next;
+        try {
+          if (override) localStorage.setItem("theme", override);
+          else localStorage.removeItem("theme");
+        } catch (e) {}
+        if (override) root.dataset.theme = override;
+        else delete root.dataset.theme;
+      });
+
+      document.getElementById("to-top").addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+  <script type="module" src="/assets/js/auth-ui.js"></script>
+  <script type="module" src="/assets/js/alerts.js"></script>
+</body>
+</html>
