@@ -157,3 +157,33 @@
 .support textarea#r-text{resize:none}
 .chat,.support>section{scrollbar-width:thin;scrollbar-color:#8886 transparent}
 @media (max-width:768px){.support.has-open>section:has(.chat){position:static;scroll-margin-top:60px;height:calc(100vh - 136px);height:calc(100dvh - 136px)}.support.has-open>section:has(.chat) .add>*{flex:1 1 90px;font-size:12px}}
+
+/* Prepaid codes: groups by note and batch actions */
+.zx-table tr[hidden]{display:none!important}
+.bulk-bar,.bulk-bar>div,.group-bar,.code-cell,.bulk-bar label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bulk-bar{justify-content:space-between;padding:12px 0 4px;font-size:13px}
+.bulk-bar .btn,.group-csv{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;font-size:12px}
+.bulk-bar .btn:disabled{opacity:.45;cursor:default}.bulk-bar .btn.sure{border-color:#dc2626;color:#dc2626}
+.bulk-bar input,.group-bar input{width:12px;height:12px;margin:0;accent-color:#1f8a68}
+.group-toggle{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:4px 0;text-align:left;overflow-wrap:anywhere}
+.group-csv{margin-left:auto}
+.zx-table tr.in-group td:first-child{padding-left:28px}
+@media (max-width:768px){
+  .bulk-bar>div{display:grid;grid-template-columns:1fr 1fr;width:100%}.bulk-bar .btn{justify-content:center;min-height:38px}
+  .group-toggle{flex:1 1 calc(100% - 24px)}
+  .zx-table tr.in-group{margin-left:14px;width:calc(100% - 14px)}
+  .zx-table tr.in-group td:first-child{padding-left:0!important}
+}
+
+/* Profile settings */
+.pf-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pf-head .photo{margin:0}.pf-who{flex:1;min-width:0;overflow-wrap:anywhere}.pf-who h3,.pf-who p{margin:0}
+.pf-head label,.pf-sec .top-btn{display:inline-flex;align-items:center;gap:8px}
+.pf-sec{border-top:1px solid var(--border-color);margin-top:20px;padding-top:20px}
+.pf-sec h4{margin:0 0 4px;font-size:14px}.pf-sec p{margin:0 0 12px}
+.pf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pf-row p{margin:0}
+@media (max-width:768px){.pf-head label,.pf-sec .top-btn{width:100%;justify-content:center;min-height:40px}}
+
+/* Collapsed sidebar: photo, settings and logout only */
+.cms-sidebar.collapsed #me .nav-item-text{display:none!important}
+.who-row td{background:#8880000a;font-size:12px;line-height:1.7}

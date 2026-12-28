@@ -107,11 +107,26 @@ form.addEventListener("submit", async (e) => {
   }
   button.disabled = false;
 });
-// Colour the message as a toast and hide it after a few seconds
-let toastTimer;
+// Results pop up as the same toast the home page uses
+const toaster = Object.assign(document.createElement("div"), { className: "toaster" });
+toaster.setAttribute("role", "region");
+toaster.setAttribute("aria-live", "polite");
+document.body.append(toaster);
+
+function toast(type, title, description) {
+  const el = document.createElement("div");
+  el.className = `toast toast-${type}`;
+  el.append(Object.assign(document.createElement("div"), { className: "type-fluid type-sonner-title", textContent: title }),
+    Object.assign(document.createElement("div"), { className: "type-fluid type-sonner-body", textContent: description }));
+  toaster.append(el);
+  setTimeout(() => { el.classList.add("toast-out"); setTimeout(() => el.remove(), 260); }, 7000);
+}
+
 new MutationObserver(() => {
   const text = status.textContent;
-  clearTimeout(toastTimer);
-  status.dataset.type = !text ? "" : text.startsWith("Thanks") ? "ok" : text.startsWith("Sending") ? "wait" : "error";
-  if (text && !text.startsWith("Sending")) toastTimer = setTimeout(() => (status.textContent = ""), 7000);
+  status.dataset.type = text ? "wait" : "";
+  if (!text || text.startsWith("Sending")) return;
+  if (text.startsWith("Thanks")) toast("success", "Message sent", text);
+  else toast("error", "Not sent", text);
+  status.textContent = "";
 }).observe(status, { childList: true });

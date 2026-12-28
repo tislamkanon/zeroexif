@@ -169,7 +169,9 @@
     const field = (k, l) => `<label>${l}<input id="s-${k}" value="${esc(p[k])}"></label>`;
     $('#settings-view').innerHTML = hero('ZeroExif · settings', 'Settings', '<p>Your profile and how the admin looks.</p>')
       + `<div class="settings"><div class="panel tabs">${t('profile', 'Profile', 'Name, title, email', 'user')}${t('look', 'Appearance', 'Theme', 'moon')}</div><div class="panel">${tab === 'profile'
-        ? `<h3>Profile</h3><p class="muted">Used for your greeting and task assignments. Saved on this device.</p><div class="pw"><span>Password</span><button class="top-btn" onclick="Shell.resetPassword()">${ico('key')} Email me a reset link</button></div><div class="photo">${face(p)}<label class="top-btn">Upload photo<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="Shell.photo(this.files[0])"></label></div><div class="fields">${field('name', 'Full name')}${field('title', 'Job title')}${field('email', 'Work email')}</div><button class="top-btn primary" onclick="Shell.saveProfile()">Save changes</button>`
+        ? `<div class="pf-head"><div class="photo">${face(p)}</div><div class="pf-who"><h3>${esc(p.name)}</h3><p class="muted">${esc(p.email)}</p></div><label class="top-btn">${ico('camera')} Upload photo<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="Shell.photo(this.files[0])"></label></div>
+          <div class="pf-sec"><h4>Personal details</h4><p class="muted">Used for your greeting and task assignments. Saved on this device.</p><div class="fields">${field('name', 'Full name')}${field('title', 'Job title')}${field('email', 'Work email')}</div><button class="top-btn primary" onclick="Shell.saveProfile()">Save changes</button></div>
+          <div class="pf-sec pf-row"><div><h4>Password</h4><p class="muted">We email you a link to set a new one.</p></div><button class="top-btn" onclick="Shell.resetPassword()">${ico('key')} Email me a reset link</button></div>`
         : `<h3>Appearance</h3><p class="muted">Currently ${dark ? 'dark' : 'light'}.</p><button class="top-btn" onclick="toggleTheme();Shell.settings('look')">Switch theme</button>`}</div></div>`;
   }
 
