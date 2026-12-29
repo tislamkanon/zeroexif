@@ -83,7 +83,7 @@
     const big = (l, v, i, to) => `<button class="stat" onclick="switchView('${to}')">${ico(i)}<span>${l}</span>${num(v)}</button>`;
     const pending = tasks.filter((t) => !t.done).sort(byDue).slice(0, 6);
     $('#dash').innerHTML = `<div class="hero"><div><small>${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</small><h1>Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}, ${esc(profile().name.split(' ')[0])}</h1><p class="mini"><span>${c.today} due today</span><span>${c.over} overdue</span><span>${c.done} completed this week</span></p></div>
-      <div class="stats">${big('Users signed up', users.length, 'users', 'users')}${big('Pro users', users.filter((u) => u.plan === 'pro').length, 'crown', 'users')}${big('Open requests', tickets.filter((t) => !['closed', 'fixed'].includes(t.status)).length, 'headset', 'support')}${big('Blogs published', posts.filter((p) => p.published).length, 'article', 'posts')}${big('Blog views', posts.reduce((n, p) => n + (p.views || 0), 0), 'eye', 'posts')}</div></div>
+      <div class="stats">${big('Users signed up', users.length, 'users', 'users')}${big('Pro users', users.filter((u) => u.plan === 'pro').length, 'crown', 'users')}${big('Open requests', tickets.filter((t) => forMe(t) && !['closed', 'fixed'].includes(t.status)).length, 'headset', 'support')}${big('Blogs published', posts.filter((p) => p.published).length, 'article', 'posts')}${big('Blog views', posts.reduce((n, p) => n + (p.views || 0), 0), 'eye', 'posts')}</div></div>
       <div class="duo">${signupChart()}${viewsChart()}</div><section class="panel"><h3>Pending tasks</h3>${pending.map(row).join('') || '<p class="muted">Nothing pending.</p>'}</section>`;
     notes(); animate();
   }
@@ -98,7 +98,7 @@
       el.className = 'zx-count';
       el.style.cssText = 'margin-left:auto;min-width:20px;padding:1px 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;text-align:center';
     }
-    const n = tickets.filter((t) => !['closed', 'fixed'].includes(t.status)).length;
+    const n = tickets.filter((t) => forMe(t) && !['closed', 'fixed'].includes(t.status)).length;
     el.textContent = n > 99 ? '99+' : n;
     el.hidden = !n;
   }
@@ -147,20 +147,31 @@
     if (icon) { icon.type = 'image/svg+xml'; icon.href = plain; }
   });
 
+  // Support staff only hear about tickets assigned to them
+  const myId = () => firebase.auth().currentUser?.uid;
+  const forMe = (t) => window.zxRoleName !== 'Support' || t.assigneeId === myId();
+  const forAdmin = () => ['Owner', 'Admin'].includes(window.zxRoleName);
+  let escalations = [];
+  const escText = (e) => `Needs admin: ${tickets.find((t) => t.id === e.id)?.subject || 'ticket'} (${e.by})`;
+
   function notes() {
     let seen = 0, cleared = 0; try { seen = +localStorage.getItem('zx-seen') || 0; cleared = +localStorage.getItem('zx-cleared') || 0; } catch { /* storage blocked */ }
     const now = Date.now();
     const list = [
       ...alertsList.flatMap((a) => [a.on && [a.start || a.rev, `Alert bar live: ${a.name}`], a.on && a.end && [a.end, `Alert bar ended: ${a.name}`]]),
-      ...tickets.map((t) => [ms(t.createdAt), `New ticket: ${t.subject || t.email || 'no subject'}`]),
-      ...tickets.flatMap((t) => (t.messages || []).filter((m) => m.type === 'customer').map((m) => [m.at, `New reply on ticket: ${t.subject || 'no subject'}`])),
+      ...tickets.filter(forMe).map((t) => [ms(t.createdAt), `New ticket: ${t.subject || t.email || 'no subject'}`]),
+      ...tickets.filter((t) => t.assigneeId === myId() && t.assignedAt).map((t) => [t.assignedAt, `Assigned to you: ${t.subject || 'ticket'}`]),
+      ...(forAdmin() ? escalations.map((e) => [e.at, escText(e)]) : []),
+      ...tickets.filter(forMe).flatMap((t) => (t.messages || []).filter((m) => m.type === 'customer').map((m) => [m.at, `New reply on ticket: ${t.subject || 'no subject'}`])),
       ...users.map((u) => [ms(u.createdAt), `${u.plan === 'pro' ? 'Pro user' : 'New signup'}: ${u.email || 'user'}`]),
       ...tasks.filter((t) => !t.done && t.due && t.due < iso()).map((t) => [new Date(t.due + 'T23:59').getTime(), `Task overdue: ${t.title}`]),
-    ].filter((n) => n && n[0] > cleared && n[0] <= now + (/^(New|Pro user)/.test(n[1]) ? 864e5 : 0)).sort((a, b) => b[0] - a[0]);
+    ].filter((n) => n && n[0] > cleared && n[0] <= now + (/^(New|Pro user|Needs admin|Assigned)/.test(n[1]) ? 864e5 : 0)).sort((a, b) => b[0] - a[0]);
     // Ring for anything new. Goes by id, not time, because a sender's clock can be wrong.
     if (ready) {
-      const keys = [...tickets.map((t) => `t${t.id}`),
-        ...tickets.flatMap((t) => (t.messages || []).filter((m) => m.type === 'customer').map((m) => `m${t.id}${m.at}`)),
+      const keys = [...(window.zxRoleName === 'Support' ? [] : tickets.map((t) => `t${t.id}`)),
+        ...tickets.filter((t) => t.assigneeId === myId() && t.assignedAt).map((t) => `a${t.id}${t.assignedAt}`),
+        ...(forAdmin() ? escalations.map((e) => `e${e.id}${e.at}`) : []),
+        ...tickets.filter(forMe).flatMap((t) => (t.messages || []).filter((m) => m.type === 'customer').map((m) => `m${t.id}${m.at}`)),
         ...users.map((u) => `u${u.id}`),
         ...list.filter((n) => /^(Alert bar|Task overdue)/.test(n[1])).map((n) => n.join('|'))];
       const fresh = heard ? keys.filter((k) => !heard.has(k)).length : 0;
@@ -315,6 +326,13 @@
         users.splice(0, users.length, ...q.docs.map((d) => ({ id: d.id, ...d.data() })));
         notes();
       }, () => {});
+      let loadedNotes = false;
+      db.collection('ticket_notes').onSnapshot((q) => {
+        escalations = q.docs.filter((d) => d.data().escalation).map((d) => ({ id: d.id, ...d.data().escalation }));
+        if (!loadedNotes) escalations.forEach((e) => heard?.add(`e${e.id}${e.at}`)); // old ones stay quiet
+        loadedNotes = true;
+        notes();
+      }, () => {});
       let seenViews = '';
       db.collection('blog_posts').onSnapshot((q) => {
         posts = q.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -329,10 +347,10 @@
         tickets.splice(0, tickets.length, ...q.docs.map((d) => ({ id: d.id, ...d.data() })));
         badge();
         notes();
-        if (known && tickets.some((t) => !known.has(t.id))) showToast('New support ticket', 'info');
+        if (known && tickets.some((t) => !known.has(t.id) && forMe(t))) showToast('New support ticket', 'info');
         for (const t of tickets) {
           const n = t.messages?.length || 0;
-          if (t.id in sizes && n > sizes[t.id] && t.messages[n - 1].type === 'customer') showToast(`New reply: ${t.subject}`, 'info');
+          if (t.id in sizes && n > sizes[t.id] && t.messages[n - 1].type === 'customer' && forMe(t)) showToast(`New reply: ${t.subject}`, 'info');
           sizes[t.id] = n;
         }
         known = new Set(tickets.map((t) => t.id));

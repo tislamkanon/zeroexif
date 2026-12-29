@@ -8,9 +8,14 @@
   const active = (u) => Date.now() - ms(u.lastSeen) < 15 * 60e3;
   const open = (t) => !['closed', 'fixed'].includes(t.status);       
   const doc = (n) => db.collection('admin_data').doc(n);
-  const s = { q: '', plan: 'all', ticket: '', status: 'open', picked: new Set(), team: [], log: [], loaded: false, notes: {} };
+  const s = { q: '', plan: 'all', ticket: '', status: 'open', picked: new Set(), team: [], log: [], loaded: false, notes: {}, esc: {}, staff: [] };
   const me = () => profile().name;
   const members = () => [...new Set([me(), ...s.team])];
+  const myId = () => firebase.auth().currentUser?.uid;
+  const isSupport = () => !['Owner', 'Admin', 'Moderator'].includes(window.zxRoleName);
+  const canHandle = (t) => !isSupport() || t.assigneeId === myId(); // the rules check this too
+  // People a ticket can go to: me and every active staff account
+  const assignees = () => [[myId(), `${me()} (me)`], ...s.staff.filter((m) => m.id !== myId() && !m.disabled).map((m) => [m.id, m.name])];
   const stat = (l, v, i, go, on) => `<button class="stat${on ? ' on' : ''}" onclick="${go}">${ico(i)}<span>${l}</span>${num(v)}</button>`;
   const to = (page, key) => `Pages.go('${page}','${key}')`;
   const hero = (title, stats, ph) => `<div class="hero">${ph ? `<label class="search">${ico('magnifying-glass')}<input placeholder="${ph}" value="${esc(s.q)}" oninput="Pages.search(this.value)"></label>` : ''}<div class="split"><div><small>${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</small><h1>${title}</h1></div><div class="stats">${stats}</div></div></div>`;
@@ -66,11 +71,11 @@
   }
 
   // Support
-  const inbox = () => ZX.tickets.filter((t) => (s.status === 'all' || (s.status === 'mine' ? t.assignee === me() : s.status === 'open' ? open(t) : s.status === 'unassigned' ? open(t) && !t.assignee : s.status === 'high' ? open(t) && t.priority === 'High' : s.status === 'email' ? t.source === 'email' : !open(t))) && match(t.subject || '', t.email || '')).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+  const inbox = () => ZX.tickets.filter((t) => (s.status === 'all' || (s.status === 'mine' ? (t.assigneeId ? t.assigneeId === myId() : t.assignee === me()) : s.status === 'open' ? open(t) : s.status === 'unassigned' ? open(t) && !t.assignee : s.status === 'high' ? open(t) && t.priority === 'High' : s.status === 'email' ? t.source === 'email' : !open(t))) && match(t.subject || '', t.email || '')).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
   const thread = (t) => [...(t.messages || []), ...(s.notes[t.id] || [])].sort((x, y) => x.at - y.at);
   const waiting = (t) => open(t) && ([...(t.messages || [])].pop()?.type ?? 'customer') === 'customer';
   const STATUS = { open: 'Open', waiting: 'Waiting on user', fixed: 'Fixed', closed: 'Closed' };
-  const ticketRows = () => inbox().map((t) => `<button class="ticket${t.id === s.ticket ? ' active' : ''}" onclick="Pages.open('${t.id}')">${face(t.name || t.email)}<span><b>${esc(t.subject)}</b><small>${esc(t.name || t.email)} · ${when(ms(t.createdAt))}</small><span class="tags"><em class="tag st-${t.status || 'open'}">${STATUS[t.status] || 'Open'}</em>${waiting(t) ? '<em class="tag late">Needs reply</em>' : ''}${t.priority === 'High' ? '<em class="tag late">High</em>' : ''}</span></span></button>`).join('') || empty('No tickets here.');
+  const ticketRows = () => inbox().map((t) => `<button class="ticket${t.id === s.ticket ? ' active' : ''}" onclick="Pages.open('${t.id}')">${face(t.name || t.email)}<span><b>${esc(t.subject)}</b><small>${esc(t.name || t.email)} · ${when(ms(t.createdAt))}</small><span class="tags"><em class="tag st-${t.status || 'open'}">${STATUS[t.status] || 'Open'}</em>${waiting(t) ? '<em class="tag late">Needs reply</em>' : ''}${t.priority === 'High' ? '<em class="tag late">High</em>' : ''}${s.esc[t.id] ? '<em class="tag late">Needs admin</em>' : ''}${t.assignee ? `<em class="tag">${esc(t.assignee)}</em>` : ''}</span></span></button>`).join('') || empty('No tickets here.');
   const bubble = (kind, who, label, text, at) => `<div class="bub ${kind}">${face(who, kind)}<div><small><b>${esc(who)}</b> ${label} · ${when(at)}</small><p>${esc(text)}</p></div></div>`;
   function detail() {
     const t = ZX.tickets.find((x) => x.id === s.ticket);
@@ -78,9 +83,10 @@
     const sel = (k, list) => `<select class="pill" aria-label="${k}" onchange="Pages.update('${k}', this.value)">${options(list, t[k] || list[0][0])}</select>`;
     const user = t.name || t.email;
     return `<button class="top-btn back" onclick="Pages.open('')">&larr; All tickets</button><div class="t-head">${face(user)}<div><h3>${esc(t.subject)}</h3><p class="muted">${esc(user)} · ${esc(t.email)}</p></div></div>
-      <div class="pills">${sel('status', Object.entries(STATUS))}${sel('priority', [['Medium', 'Medium'], ['High', 'High'], ['Low', 'Low']])}${sel('assignee', [['', 'Unassigned'], ...members().map((m) => [m, m])])}${t.uid ? `<button class="pill" onclick="Pages.update('canReply', ${!t.canReply})">${t.canReply ? 'Stop user replies' : 'Allow user to reply'}</button>` : ''}</div>
+      ${s.esc[t.id] ? `<div class="escalation">${ico('warning')}<span><b>${esc(s.esc[t.id].by)} asked for an admin</b>${esc(s.esc[t.id].reason)}</span>${['Owner', 'Admin'].includes(window.zxRoleName) ? '<button class="top-btn" onclick="Pages.resolve()">Mark handled</button>' : ''}</div>` : ''}
+      <div class="pills">${canHandle(t) ? sel('status', Object.entries(STATUS)) + sel('priority', [['Medium', 'Medium'], ['High', 'High'], ['Low', 'Low']]) : `<em class="tag">${STATUS[t.status] || 'Open'}</em>`}${isSupport() ? `<em class="tag">${t.assigneeId === myId() ? 'Assigned to you' : t.assignee ? `Assigned to ${esc(t.assignee)}` : 'Unassigned'}</em>` : `<select class="pill" aria-label="assignee" onchange="Pages.assign(this.value)">${options([['', 'Unassigned'], ...assignees(), ...(t.assignee && !t.assigneeId ? [['old', `${t.assignee} (assign again)`]] : [])], t.assigneeId || (t.assignee ? 'old' : ''))}</select>`}${t.uid && canHandle(t) ? `<button class="pill" onclick="Pages.update('canReply', ${!t.canReply})">${t.canReply ? 'Stop user replies' : 'Allow user to reply'}</button>` : ''}</div>
       <div class="chat">${bubble('customer', user, 'asked', t.message, ms(t.createdAt))}${thread(t).map((m) => bubble({ note: 'note', customer: 'customer' }[m.type] || 'staff', m.type === 'customer' ? user : m.who, { note: 'internal note', customer: 'replied' }[m.type] || 'support reply', m.text, m.at)).join('')}</div>
-      <select class="pill" aria-label="Quick reply" onchange="document.getElementById('r-text').value=this.value">${options([['', 'Quick reply'], ['Thanks for reaching out. We are looking into it.', 'Looking into it'], ['Could you tell us the file type and browser you used?', 'Ask for details'], ['This is now fixed. Please try again.', 'Fixed']], '')}</select><textarea id="r-text" rows="3" placeholder="Write a reply or note" aria-label="Reply"></textarea><div class="add"><button class="top-btn primary" onclick="Pages.send('update')"${t.uid ? '' : ' disabled title="Sent without an account, so use email"'}>Update user</button><button class="top-btn" onclick="Pages.send('reply')">Reply by email</button><button class="top-btn" onclick="Pages.send('note')">Save internal note</button></div>`;
+      ${canHandle(t) ? `<select class="pill" aria-label="Quick reply" onchange="document.getElementById('r-text').value=this.value">${options([['', 'Quick reply'], ['Thanks for reaching out. We are looking into it.', 'Looking into it'], ['Could you tell us the file type and browser you used?', 'Ask for details'], ['This is now fixed. Please try again.', 'Fixed']], '')}</select><textarea id="r-text" rows="3" placeholder="Write a reply or note" aria-label="Reply"></textarea><div class="add"><button class="top-btn primary" onclick="Pages.send('update')"${t.uid ? '' : ' disabled title="Sent without an account, so use email"'}>Update user</button><button class="top-btn" onclick="Pages.send('reply')">Reply by email</button><button class="top-btn" onclick="Pages.send('note')">Save internal note</button>${isSupport() ? `<button class="top-btn warn" onclick="Pages.inform()">${ico('warning')} Inform admin</button>` : ''}</div>` : '<p class="muted locked">Only the person assigned to this ticket can reply. Ask an admin or moderator to assign it to you.</p>'}`;
   }
   function support() {
     const t = ZX.tickets;
@@ -93,6 +99,12 @@
 
   db.collection('ticket_notes').onSnapshot((q) => {
     s.notes = Object.fromEntries(q.docs.map((d) => [d.id, d.data().items || []]));
+    s.esc = Object.fromEntries(q.docs.filter((d) => d.data().escalation).map((d) => [d.id, d.data().escalation]));
+    if (document.body.dataset.view === 'support' && !$('r-text')?.value) support();
+  }, (e) => console.error(e));
+
+  db.collection('staff').onSnapshot((q) => {
+    s.staff = q.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (document.body.dataset.view === 'support' && !$('r-text')?.value) support();
   }, (e) => console.error(e));
 
@@ -115,6 +127,22 @@
     status: (k) => { s.status = k; support(); },
     open: (id) => { s.ticket = id; support(); },
     update: (k, v) => { const t = ZX.tickets.find((x) => x.id === s.ticket); write(async () => { await db.collection('tickets').doc(t.id).update({ [k]: v }); t[k] = v; }, 'Ticket updated'); },
+    assign: (id) => {
+      const t = ZX.tickets.find((x) => x.id === s.ticket);
+      if (id === 'old') return;
+      const data = { assigneeId: id, assignee: id ? assignees().find(([k]) => k === id)[1].replace(' (me)', '') : '', assignedAt: Date.now() };
+      write(async () => { await db.collection('tickets').doc(t.id).update(data); Object.assign(t, data); }, id ? 'Ticket assigned' : 'Ticket unassigned');
+    },
+    inform: () => {
+      const t = ZX.tickets.find((x) => x.id === s.ticket), reason = $('r-text').value.trim();
+      if (!reason) return showToast('Write what you need help with, then press Inform admin', 'warning');
+      const at = Date.now(), add = firebase.firestore.FieldValue.arrayUnion({ type: 'note', text: `Asked for an admin: ${reason}`, who: me(), at });
+      write(async () => {
+        await db.collection('ticket_notes').doc(t.id).set({ items: add, escalation: { by: me(), byId: myId(), reason, at } }, { merge: true });
+        $('r-text').value = '';
+      }, 'Admin informed');
+    },
+    resolve: () => write(() => db.collection('ticket_notes').doc(s.ticket).set({ escalation: null }, { merge: true }), 'Marked handled'),
     send: (type) => {
       const t = ZX.tickets.find((x) => x.id === s.ticket), text = $('r-text').value.trim();
       if (!text) return;

@@ -195,3 +195,10 @@
   .cms-sidebar .sidebar-footer{margin-top:0;padding-top:8px;padding-bottom:8px}
   .cms-sidebar .nav-item{min-height:40px;padding-top:8px;padding-bottom:8px}
 }
+/* Assigned tickets and requests for an admin */
+.escalation{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding:10px 12px;border:1px solid #d9770666;border-radius:12px;background:#d9770614;font-size:13px}
+.escalation .pi{width:18px;height:18px;flex:none;color:#d97706}
+.escalation span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}.escalation b{display:block}
+.add .top-btn.warn{color:#d97706;border-color:#d9770688;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pills>.tag{align-self:center}
+.locked{margin:8px 0 0;padding:12px;border:1px dashed var(--border-color);border-radius:12px;text-align:center}
