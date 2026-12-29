@@ -138,3 +138,47 @@ export function redeem(uid, email, code) {
   });
 }
 export const idToken = () => auth.currentUser?.getIdToken();
+// ---- free plan limit (enforced by firestore.rules) ---------------------
+import { getDocFromServer, runTransaction } from "firebase/firestore";
+
+const FREE_LIMIT = 10, DAY = 864e5;
+
+// Call before cleaning n files. Returns { guest }, { verify }, or { ok, left, resetAt }
+export async function claimFiles(n) {
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  if (!user) return { guest: true };
+
+  const p = (await getDocFromServer(doc(db, "users", user.uid))).data() || {};
+  const until = p.planUntil?.toMillis ? p.planUntil.toMillis() : p.planUntil;
+  if (p.plan === "pro" && (!until || until > Date.now())) return { ok: true };
+
+  if (!user.emailVerified) await user.reload();
+  if (!user.emailVerified) return { verify: true };
+  await user.getIdToken(!(await user.getIdTokenResult()).claims.email_verified); // rules read the token
+
+  const ref = doc(db, "usage", user.uid);
+  return runTransaction(db, async (tx) => {
+    const d = (await tx.get(ref)).data();
+    const open = d && Date.now() < d.start.toMillis() + DAY;
+    const used = open ? d.count : 0;
+    const resetAt = (open ? d.start.toMillis() : Date.now()) + DAY;
+    if (used + n > FREE_LIMIT) return { ok: false, left: FREE_LIMIT - used, resetAt };
+    tx.set(ref, { start: open ? d.start : serverTimestamp(), count: used + n });
+    return { ok: true, left: FREE_LIMIT - used - n, resetAt };
+  });
+}
+
+// Read-only view of the free counter, for the usage bar and the plan window. null = not signed in
+export async function getUsage() {
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  if (!user) return null;
+  const p = (await getDocFromServer(doc(db, "users", user.uid))).data() || {};
+  const until = p.planUntil?.toMillis ? p.planUntil.toMillis() : p.planUntil;
+  if (p.plan === "pro" && (!until || until > Date.now())) return { paid: true };
+  const d = (await getDocFromServer(doc(db, "usage", user.uid))).data();
+  const resetAt = d ? d.start.toMillis() + DAY : 0;
+  const open = resetAt > Date.now();
+  return { used: open ? d.count : 0, limit: FREE_LIMIT, resetAt: open ? resetAt : 0 };
+}

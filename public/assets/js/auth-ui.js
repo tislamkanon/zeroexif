@@ -98,7 +98,8 @@ function applyUser(user) {
   menu?.el.remove();
   menu = null; // rebuilt on next open
   paintButton();
-  if (!user) localStorage.removeItem("zx-plan");
+  dispatchEvent(new Event("zx-user")); // the usage meter refreshes on this
+  if (!user) { localStorage.removeItem("zx-plan"); localStorage.removeItem("zx-quota"); }
   if (user) getApi().then((a) => a.getProfile(user.uid)).then((p) => { localStorage.setItem("zx-plan", JSON.stringify({ until: isPro(p) ? p.planUntil : 0 })); plan = isPro(p) ? "Pro" : "Free"; if (menu) menu.badge.textContent = plan; }).catch(() => {});
 }
 
@@ -422,18 +423,26 @@ function openBilling() {
 }
 
 async function openPlan() {
-  let profile = null;
+  let profile = null, use = null;
   try {
     const api = await getApi();
-    if (me) profile = await api.getProfile(me.uid).catch(() => null);
+    if (me) {
+      profile = await api.getProfile(me.uid).catch(() => null);
+      try { use = await api.getUsage(); } catch (err) { console.error("Usage could not be read:", err); }
+    }
   } catch (err) { console.error(err); }
 
+  const line = (k, v) => [h("dt", { class: "type-fluid type-inspect muted" }, k), h("dd", { class: "type-fluid type-inspect w-500" }, v)];
+  const mins = use?.resetAt ? Math.max(1, Math.ceil((use.resetAt - Date.now()) / 60000)) : 0;
+  const reset = mins ? `in ${mins < 60 ? "" : `${Math.floor(mins / 60)}h `}${mins % 60}m` : "24h after your first file";
   const pro = profile?.plan === "pro" && (!profile.planUntil || profile.planUntil > Date.now());
   const until = pro && profile.planUntil ? new Date(profile.planUntil).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : null;
 
   showDialog("Your plan",
     h("div", { class: "dialog-body" },
-      h("dl", { class: "kv" }, h("dt", { class: "type-fluid type-inspect muted" }, "Current plan"), h("dd", { class: "type-fluid type-inspect w-500" }, pro ? "Pro" : "Free")),
+      h("dl", { class: "kv" },
+        ...line("Current plan", pro ? "Pro" : "Free"),
+        ...(pro ? line("Usage", "Unlimited") : use && !use.paid ? [...line("Used", `${use.used} of ${use.limit} files`), ...line("Resets", reset)] : line("Usage", "Could not load"))),
       until && h("p", { class: "type-fluid type-inspect muted" }, `Active until ${until}.`),
     ),
     h("div", { class: "dialog-foot" },

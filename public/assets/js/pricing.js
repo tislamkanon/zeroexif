@@ -3,7 +3,7 @@ import { API_KEY } from "./blog-config.js";
 const URL_ = "https://firestore.googleapis.com/v1/projects/zeroexif/databases/(default)/documents/site_config/pricing";
 
 // TEST ONLY: "Get" activates the plan for free. Set to false before launch.
-const TEST_CHECKOUT = true;
+const TEST_CHECKOUT = false;
 
 // Firestore REST values to plain JS
 const val = (v) => "arrayValue" in v ? (v.arrayValue.values || []).map(val)

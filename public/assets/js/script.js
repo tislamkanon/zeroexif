@@ -25,7 +25,7 @@ const RISK_LABEL = { high: "High", medium: "Medium", low: "Low" };
 
 // ---- Limits and accepted files (port of constants.ts) --------------------
 // Plan limits. The browser enforces these, so they guide honest users only.
-const FREE_DAILY = 10;
+const GUEST_DAILY = 3; // signed-in free users get 10, checked on the server
 const stored = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
 const isPaid = () => stored("zx-plan").until > Date.now();
 const maxFiles = () => (isPaid() ? 50 : 10);
@@ -167,6 +167,139 @@ const ERRORS = {
   dropzone_error: ["error", "Could not queue files", "An error occurred while queuing your files."],
 };
 const showError = (key) => toast(...ERRORS[key]);
+
+// ---- Free limit: usage meter and popups ----------------------------------
+let quota = null; // { used, limit, resetAt, guest } or { paid: true }. null until known
+const signedIn = () => localStorage.getItem("zx-auth") === "1";
+const left = () => (!quota || quota.paid ? Infinity : Math.max(0, quota.limit - quota.used));
+const resetIn = (t) => {
+  const m = Math.max(1, Math.ceil((t - Date.now()) / 60000));
+  return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
+};
+const guestQuota = () => { const u = usage(); return { guest: true, used: u.n, limit: GUEST_DAILY, resetAt: u.n ? u.start + 864e5 : 0 }; };
+
+// Last known account numbers, so the meter shows at once while the server replies
+function remember(q) {
+  try { q && !q.guest ? localStorage.setItem("zx-quota", JSON.stringify(q)) : localStorage.removeItem("zx-quota"); } catch { /* storage blocked */ }
+}
+
+async function refreshQuota(retry = true) {
+  if (!signedIn()) {
+    remember(null);
+    quota = guestQuota();
+    return paintUsage();
+  }
+  const saved = stored("zx-quota");
+  if (saved.limit || saved.paid) { quota = saved.resetAt && saved.resetAt <= Date.now() ? { ...saved, used: 0, resetAt: 0 } : saved; }
+  else quota = null;
+  paintUsage();
+  try {
+    const q = await (await import("/assets/auth/auth.js")).getUsage();
+    quota = q || guestQuota();
+    remember(quota);
+    paintUsage();
+  } catch (err) {
+    console.error("Usage could not be read:", err);
+    if (retry) setTimeout(() => refreshQuota(false), 3000);
+  }
+}
+
+function paintUsage() {
+  let box = $("usage");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "usage";
+    box.className = "zx-usage";
+    box.innerHTML = '<span class="zx-track"><span class="zx-fill"></span></span><p class="type-fluid type-body-sm w-500 muted"></p>';
+    counter.before(box);
+  }
+  box.hidden = !quota || quota.paid;
+  if (box.hidden) return;
+  const used = Math.min(quota.used, quota.limit);
+  box.classList.toggle("is-full", left() === 0);
+  box.querySelector(".zx-fill").style.width = `${(used / quota.limit) * 100}%`;
+  box.querySelector("p").textContent = `${used}/${quota.limit} used` + (quota.resetAt ? ` · resets in ${resetIn(quota.resetAt)}` : "");
+}
+
+const POP_ICONS = { // Phosphor (MIT), the same set as the admin panel, inlined so nothing loads from a CDN
+  user: '<path d="M256,136a8,8,0,0,1-8,8H232v16a8,8,0,0,1-16,0V144H200a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,256,136Zm-57.87,58.85a8,8,0,0,1-12.26,10.3C165.75,181.19,138.09,168,108,168s-57.75,13.19-77.87,37.15a8,8,0,0,1-12.25-10.3c14.94-17.78,33.52-30.41,54.17-37.17a68,68,0,1,1,71.9,0C164.6,164.44,183.18,177.07,198.13,194.85ZM108,152a52,52,0,1,0-52-52A52.06,52.06,0,0,0,108,152Z"/>',
+  clock: '<path d="M232,136.66A104.12,104.12,0,1,1,119.34,24,8,8,0,0,1,120.66,40,88.12,88.12,0,1,0,216,135.34,8,8,0,0,1,232,136.66ZM120,72v56a8,8,0,0,0,8,8h56a8,8,0,0,0,0-16H136V72a8,8,0,0,0-16,0Zm40-24a12,12,0,1,0-12-12A12,12,0,0,0,160,48Zm36,24a12,12,0,1,0-12-12A12,12,0,0,0,196,72Zm24,36a12,12,0,1,0-12-12A12,12,0,0,0,220,108Z"/>',
+  files: '<path d="M213.66,66.34l-40-40A8,8,0,0,0,168,24H88A16,16,0,0,0,72,40V56H56A16,16,0,0,0,40,72V216a16,16,0,0,0,16,16H168a16,16,0,0,0,16-16V200h16a16,16,0,0,0,16-16V72A8,8,0,0,0,213.66,66.34ZM168,216H56V72h76.69L168,107.31v84.53c0,.06,0,.11,0,.16s0,.1,0,.16V216Zm32-32H184V104a8,8,0,0,0-2.34-5.66l-40-40A8,8,0,0,0,136,56H88V40h76.69L200,75.31Zm-56-32a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,152Zm0,32a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,184Z"/>',
+  guest: '<path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/>',
+  free: '<path d="M144,157.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,0,0,12.25,10.3C50.25,181.19,77.91,168,108,168s57.75,13.19,77.87,37.15a8,8,0,0,0,12.25-10.3C183.18,177.07,164.6,164.44,144,157.68ZM56,100a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,100Zm197.66,33.66-32,32a8,8,0,0,1-11.32,0l-16-16a8,8,0,0,1,11.32-11.32L216,148.69l26.34-26.35a8,8,0,0,1,11.32,11.32Z"/>',
+};
+const icon = (name) => `<svg viewBox="0 0 256 256" aria-hidden="true">${POP_ICONS[name]}</svg>`;
+
+// buttons: [label, style, action]. Titles and text are set with textContent.
+function popup({ icon: name, title, text, extra = "", buttons }) {
+  document.getElementById("limit-dialog")?.remove();
+  const d = document.createElement("dialog");
+  d.id = "limit-dialog";
+  d.className = "dialog zx-pop";
+  d.setAttribute("aria-labelledby", "limit-title");
+  d.setAttribute("aria-describedby", "limit-text");
+  d.innerHTML = `<button type="button" class="zx-close" aria-label="Close">${ICONS.x}</button>
+    <span class="zx-icon">${icon(name)}</span><h2 id="limit-title"></h2><p id="limit-text"></p>${extra}<div class="zx-actions"></div>`;
+  d.querySelector("h2").textContent = title;
+  d.querySelector("p").textContent = text;
+  d.querySelector(".zx-close").addEventListener("click", () => d.close());
+  for (const [label, style, action] of buttons) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `zx-btn ${style}`;
+    b.textContent = label;
+    b.addEventListener("click", () => { d.close(); action?.(); });
+    d.querySelector(".zx-actions").append(b);
+  }
+  document.body.append(d);
+  d.showModal();
+  d.querySelector(".zx-actions").lastElementChild.focus(); // keeps the focus ring off the close button
+}
+
+const press = (id) => () => document.getElementById(id)?.click();
+
+// The used/limit meter shown inside a limit popup. Numbers only, so safe as markup.
+const meter = () => {
+  const used = Math.min(quota.used, quota.limit);
+  return `<div class="zx-meter${left() === 0 ? " is-full" : ""}"><div><span>${used} of ${quota.limit} files used</span>`
+    + (quota.resetAt ? `<span>Resets in ${resetIn(quota.resetAt)}</span>` : "")
+    + `</div><span class="zx-track"><span class="zx-fill" style="width:${(used / quota.limit) * 100}%"></span></span></div>`;
+};
+
+function limitPopup() {
+  const n = left();
+  const none = n === 0;
+  const files = `${n} file${n === 1 ? "" : "s"}`;
+  const title = none ? "Daily limit reached" : "Too many files";
+  if (quota.guest) {
+    const first = none ? "You used your 3 guest files." : n === quota.limit ? "You can add 3 without an account." : `You can add ${n} more without an account.`;
+    popup({
+      icon: none ? "clock" : "user", title, extra: meter(),
+      text: `${first} A free account gives you 10 files a day.`,
+      buttons: [["Sign in", "is-outline", press("auth-signin")], ["Sign up free", "is-primary", press("auth-signup")]],
+    });
+  } else {
+    popup({
+      icon: none ? "clock" : "files", title, extra: meter(),
+      text: none ? "You used all 10 files. Update your plan to keep going." : `You have ${files} left. Update your plan for more.`,
+      buttons: [["Not now", "is-outline"], ["Update", "is-primary", () => location.assign("/pricing")]],
+    });
+  }
+}
+
+// Shown once to a new visitor
+function welcome() {
+  if (signedIn() || localStorage.getItem("zx-welcome") || usage().n) return;
+  try { localStorage.setItem("zx-welcome", "1"); } catch { return; }
+  const row = (name, who, count) => `<li>${icon(name)}<span>${who}</span><b>${count} files a day</b></li>`;
+  popup({
+    icon: "files",
+    title: "Clean files for free",
+    text: "Your files never leave your device.",
+    extra: `<ul class="zx-rows">${row("guest", "No account", 3)}${row("free", "Free account", 10)}</ul>`,
+    buttons: [["Try it", "is-outline"], ["Sign up free", "is-primary", press("auth-signup")]],
+  });
+}
 
 // ==========================================================================
 // FILE QUEUE + DROPZONE
@@ -484,6 +617,7 @@ function handleFiles(fileListLike) {
     }
     if (incoming.length === 0) return;
 
+    if (files.length + incoming.length > left()) return limitPopup();
     if (files.length + incoming.length > maxFiles()) return showError("file_count");
     if (totalSize([...files.map((f) => f.file), ...incoming]) > MAX_TOTAL_FILE_SIZE_BYTES) return showError("batch_too_large");
 
@@ -506,7 +640,11 @@ function handleFiles(fileListLike) {
   }
 }
 
-const openPicker = () => { if (!processing) fileInput.click(); };
+const openPicker = () => {
+  if (processing) return;
+  if (left() === 0) return limitPopup();
+  fileInput.click();
+};
 dropzone.addEventListener("click", openPicker);
 dropzone.addEventListener("keydown", (e) => {
   if (e.target !== dropzone) return;
@@ -606,10 +744,48 @@ function paintReport() {
   reportBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${paid ? "Download report" : "Upgrade to download report"}`;
 }
 
+// Decides whether this batch may be cleaned. Guests: browser counter. Accounts: server.
+async function allowed(n) {
+  if (localStorage.getItem("zx-auth") === "1") {
+    try {
+      const { claimFiles } = await import("/assets/auth/auth.js");
+      const r = await claimFiles(n);
+      if (r.verify) {
+        toast("warning", "Verify your email", "Open the link we emailed you, then try again. You can resend it from Settings.", 8000);
+        return false;
+      }
+      if (!r.guest) {
+        if (!r.ok) {
+          quota = { used: 10 - r.left, limit: 10, resetAt: r.resetAt };
+          remember(quota);
+          paintUsage();
+          limitPopup();
+        }
+        return r.ok;
+      }
+    } catch (err) {
+      console.error(err);
+      toast("error", "Could not check your plan", "Check your connection and try again.", 8000);
+      return false;
+    }
+  }
+  if (n > GUEST_DAILY - usage().n) {
+    quota = guestQuota();
+    paintUsage();
+    limitPopup();
+    return false;
+  }
+  addUsage(n);
+  return true;
+}
+
 async function removeMetadata() {
-  if (!isPaid() && usage().n + files.length > FREE_DAILY) {
-    const left = Math.max(0, FREE_DAILY - usage().n);
-    return toast("warning", "Daily limit reached", `${left} free files left today. See the Pricing page for unlimited use.`, 8000);
+  if (processing) return;
+  processing = true; // blocks a double click while the plan is checked
+  render();
+  if (!(await allowed(files.length))) {
+    processing = false;
+    return render();
   }
   processing = true;
   files.forEach((f) => { f.status = "idle"; f.after = null; f.cleaned = null; });
@@ -664,8 +840,6 @@ async function removeMetadata() {
       render();
     }
 
-    addUsage(cleaned.length);
-
     if (cleaned.length === 1) {
       download(cleaned[0], cleaned[0].name);
     } else if (cleaned.length > 1) {
@@ -687,6 +861,7 @@ async function removeMetadata() {
   } finally {
     processing = false;
     render();
+    refreshQuota();
   }
 }
 cleanBtn.addEventListener("click", removeMetadata);
@@ -725,3 +900,9 @@ $("bookmark-btn").addEventListener("click", () => {
 $("to-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
 render();
+
+// Meter on load and after sign in or out; the countdown ticks every 30 seconds
+refreshQuota();
+addEventListener("zx-user", () => refreshQuota());
+setInterval(() => (quota?.resetAt && quota.resetAt <= Date.now() ? refreshQuota() : paintUsage()), 30000);
+welcome();
