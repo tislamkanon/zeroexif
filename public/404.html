@@ -27,14 +27,11 @@
   <link rel="stylesheet" href="/assets/css/how-it-works.css">
   <link rel="stylesheet" href="/assets/css/auth.css">
   <style>
-    .nf { display: grid; gap: 1.5rem; padding-block: 2rem 3rem; }
-    .nf-scan { margin: 0; border-block: 1px solid var(--border); }
-    .nf-scan div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .75rem; }
-    .nf-scan div + div { border-top: 1px solid var(--border); }
-    .nf-scan dt { color: var(--muted-foreground); }
-    .nf-scan dd { margin: 0; text-align: right; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-    .nf-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-    .nf-actions a { text-decoration: none; }
+    .nf { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: max(28rem, 68vh); overflow: hidden; }
+    .nf::before { content: "404"; position: absolute; z-index: -1; left: 50%; bottom: -.2em; transform: translateX(-50%); font-size: clamp(11rem, 36vw, 27rem); font-weight: 800; line-height: 1; white-space: nowrap; pointer-events: none; color: transparent; background: linear-gradient(to bottom, transparent, color-mix(in srgb, currentColor 0%, var(--muted-foreground) 14%) 70%); -webkit-background-clip: text; background-clip: text; }
+    .nf p { margin-top: .75rem; }
+    .nf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 2rem; }
+    .nf-actions a { text-decoration: none; border-radius: 999px; }
   </style>
 </head>
 <body>
@@ -69,18 +66,11 @@
       <!-- MAIN -->
       <main>
         <div class="nf">
-          <h1 class="type-fluid type-hero">We couldn’t find that page.</h1>
-          <p class="type-fluid type-body">The link may be old, or the address has a typo.</p>
-
-          <dl class="nf-scan type-fluid type-body">
-            <div><dt>Status</dt><dd>404, not found</dd></div>
-            <div><dt>Address</dt><dd id="nf-path">Unknown</dd></div>
-            <div><dt>Files affected</dt><dd>None</dd></div>
-          </dl>
-
+          <h1 class="type-fluid type-hero">404 | Page not found</h1>
+          <p class="type-fluid type-body">This page left no trace.<br>Your files can leave fewer behind.</p>
           <div class="nf-actions">
-            <a href="/" class="btn btn-default btn-lg type-fluid type-button">Clean a file</a>
-            <a href="/blog" class="btn btn-lg btn-outline-strong type-fluid type-button">Read the blog</a>
+            <a href="/" class="btn btn-default btn-lg type-fluid type-button">Back home</a>
+            <a href="/#dropzone" class="btn btn-lg btn-outline-strong type-fluid type-button">Clean files</a>
           </div>
         </div>
       </main>
@@ -144,9 +134,6 @@
       var isDark = function () { return root.dataset.theme ? root.dataset.theme === "dark" : dark.matches; };
 
       document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
-
-      // textContent only: the address is untrusted input
-      document.getElementById("nf-path").textContent = location.pathname.slice(0, 80);
 
       document.getElementById("theme-toggle").addEventListener("click", function () {
         var next = isDark() ? "light" : "dark";

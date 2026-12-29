@@ -187,3 +187,11 @@
 /* Collapsed sidebar: photo, settings and logout only */
 .cms-sidebar.collapsed #me .nav-item-text{display:none!important}
 .who-row td{background:#8880000a;font-size:12px;line-height:1.7}
+/* Phones: the side menu fits the visible screen, so profile and logout are always in view */
+@media (max-width:768px){
+  .cms-sidebar{height:100vh!important;height:100dvh!important;max-height:100dvh;display:flex!important;flex-direction:column;overflow:hidden!important;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);z-index:1100!important}
+  .cms-sidebar .sidebar-nav{flex:1 1 0;min-height:0;overflow-y:auto}
+  .cms-sidebar .sidebar-footer,.cms-sidebar .sidebar-header{flex:none}
+  .cms-sidebar .sidebar-footer{margin-top:0;padding-top:8px;padding-bottom:8px}
+  .cms-sidebar .nav-item{min-height:40px;padding-top:8px;padding-bottom:8px}
+}

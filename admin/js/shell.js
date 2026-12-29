@@ -103,15 +103,71 @@
     el.hidden = !n;
   }
 
+  // Notification sound. Browsers only allow it after one click or key press on the page.
+  const chime = new Audio('/sounds/notification.mp3');
+  let heard = null, unlocked = false;
+  function ring() {
+    chime.currentTime = 0;
+    chime.play().catch(() => showToast('Click anywhere once to turn on notification sounds', 'warning'));
+  }
+  const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    chime.muted = true;
+    chime.play().then(() => { chime.pause(); chime.currentTime = 0; }).catch(() => { unlocked = false; }).finally(() => { chime.muted = false; });
+  };
+  addEventListener('pointerdown', unlock);
+  addEventListener('keydown', unlock);
+
+  // Tab title and icon show what arrived while you were on another tab
+  let missed = 0;
+  const title = document.title, icon = document.querySelector('link[rel="icon"]'), plain = icon?.href;
+  function markTab(count) {
+    if (!document.hidden) return;
+    missed += count;
+    document.title = `(${missed}) New notification · ${title}`;
+    if (!icon) return;
+    const img = new Image();
+    img.onload = () => {
+      if (!missed) return;
+      const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), g = c.getContext('2d');
+      g.drawImage(img, 0, 0, 64, 64);
+      g.fillStyle = '#e5390f';
+      g.beginPath(); g.arc(46, 18, 17, 0, 7); g.fill();
+      g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke();
+      icon.type = 'image/png';
+      icon.href = c.toDataURL();
+    };
+    img.src = plain;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !missed) return;
+    missed = 0;
+    document.title = title;
+    if (icon) { icon.type = 'image/svg+xml'; icon.href = plain; }
+  });
+
   function notes() {
     let seen = 0, cleared = 0; try { seen = +localStorage.getItem('zx-seen') || 0; cleared = +localStorage.getItem('zx-cleared') || 0; } catch { /* storage blocked */ }
     const now = Date.now();
     const list = [
       ...alertsList.flatMap((a) => [a.on && [a.start || a.rev, `Alert bar live: ${a.name}`], a.on && a.end && [a.end, `Alert bar ended: ${a.name}`]]),
       ...tickets.map((t) => [ms(t.createdAt), `New ticket: ${t.subject || t.email || 'no subject'}`]),
+      ...tickets.flatMap((t) => (t.messages || []).filter((m) => m.type === 'customer').map((m) => [m.at, `New reply on ticket: ${t.subject || 'no subject'}`])),
       ...users.map((u) => [ms(u.createdAt), `${u.plan === 'pro' ? 'Pro user' : 'New signup'}: ${u.email || 'user'}`]),
       ...tasks.filter((t) => !t.done && t.due && t.due < iso()).map((t) => [new Date(t.due + 'T23:59').getTime(), `Task overdue: ${t.title}`]),
-    ].filter((n) => n && n[0] > cleared && n[0] <= now).sort((a, b) => b[0] - a[0]).slice(0, 12);
+    ].filter((n) => n && n[0] > cleared && n[0] <= now + (/^(New|Pro user)/.test(n[1]) ? 864e5 : 0)).sort((a, b) => b[0] - a[0]);
+    // Ring for anything new. Goes by id, not time, because a sender's clock can be wrong.
+    if (ready) {
+      const keys = [...tickets.map((t) => `t${t.id}`),
+        ...tickets.flatMap((t) => (t.messages || []).filter((m) => m.type === 'customer').map((m) => `m${t.id}${m.at}`)),
+        ...users.map((u) => `u${u.id}`),
+        ...list.filter((n) => /^(Alert bar|Task overdue)/.test(n[1])).map((n) => n.join('|'))];
+      const fresh = heard ? keys.filter((k) => !heard.has(k)).length : 0;
+      if (fresh) { ring(); markTab(fresh); }
+      heard = new Set([...(heard || []), ...keys]);
+    }
+    list.length = Math.min(list.length, 12);
     const unread = list.filter((n) => n[0] > seen).length;
     $('#dot').hidden = !unread;
     $('#note-list').innerHTML = `<header><b>Notifications</b><button onclick="event.stopPropagation();Shell.read()">Mark all as read</button><button onclick="event.stopPropagation();Shell.clearNotes()">Clear</button></header>` + (list.map(([t, text]) => `<p class="${t > seen ? 'new' : ''}">${ico(/ticket/i.test(text) ? 'headset' : /task/i.test(text) ? 'clock' : /alert/i.test(text) ? 'megaphone' : 'user-plus')}<span>${esc(text)}<small>${ago(t)}</small></span></p>`).join('') || '<p>No notifications yet.</p>');
@@ -252,6 +308,20 @@
       if (t.value) { tasks = t.value.data()?.items || []; tasksLoaded = true; } else showToast('Could not load tasks', 'error');
       posts = p.value || []; users = u.value || []; tickets = k.value || []; alertsList = al.value?.data()?.items || [];
       ready = true;
+      notes(); // what is already there stays quiet
+      setInterval(notes, 60000); // overdue tasks and timed alerts
+      // Live signups and blog views. Roles without access are refused by the rules.
+      db.collection('users').onSnapshot((q) => {
+        users.splice(0, users.length, ...q.docs.map((d) => ({ id: d.id, ...d.data() })));
+        notes();
+      }, () => {});
+      let seenViews = '';
+      db.collection('blog_posts').onSnapshot((q) => {
+        posts = q.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const now = JSON.stringify(posts.map((p) => [p.id, p.views, p.published, p.title]));
+        if (now !== seenViews && document.body.dataset.view === 'dashboard') dashboard();
+        seenViews = now;
+      }, () => {});
       // Live tickets: number beside Support, bell, and a toast for new ones
       let known = null;
       const sizes = {};
