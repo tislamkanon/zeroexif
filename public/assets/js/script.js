@@ -218,7 +218,9 @@ function paintUsage() {
   const used = Math.min(quota.used, quota.limit);
   box.classList.toggle("is-full", left() === 0);
   box.querySelector(".zx-fill").style.width = `${(used / quota.limit) * 100}%`;
-  box.querySelector("p").textContent = `${used}/${quota.limit} used` + (quota.resetAt ? ` · resets in ${resetIn(quota.resetAt)}` : "");
+  // .zx-long words are hidden on phones so both sides fit on one line. Numbers only, safe as markup.
+  box.querySelector("p").innerHTML = `${used}/${quota.limit}<span class="zx-long"> used</span>`
+    + (quota.resetAt ? ` · <span class="zx-long">resets in </span>${resetIn(quota.resetAt)}` : "");
 }
 
 const POP_ICONS = { // Phosphor (MIT), the same set as the admin panel, inlined so nothing loads from a CDN

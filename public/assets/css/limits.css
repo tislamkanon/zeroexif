@@ -279,3 +279,78 @@
     opacity: 0;
   }
 }
+
+/* 8. One line layout and popup fixes (keep last, these override the above)
+   ========================================================================== */
+.dialog.zx-pop {
+  font-family: var(--font-avenir);
+}
+
+.zx-pop .zx-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* bar and text side by side, level with the file count */
+.zx-usage {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+
+  & .zx-track {
+    flex: none;
+  }
+}
+
+.dropzone:has(> .zx-usage:not([hidden])) {
+  padding-bottom: 4rem;
+}
+
+@media (width <= 640px) {
+  .zx-usage {
+    left: 0.75rem;
+    bottom: var(--space-md);
+    gap: 0.4rem;
+
+    & .zx-track {
+      width: 40px;
+    }
+
+    & .zx-long {
+      display: none;
+    }
+  }
+
+  .dropzone {
+    & .dz-count {
+      right: 0.75rem;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    & .zx-usage p {
+      font-size: 12px;
+    }
+
+    &:has(> .zx-usage:not([hidden])) {
+      padding-bottom: 4rem;
+    }
+  }
+}
+
+/* 9. Very small phones (320px) */
+@media (width <= 340px) {
+  .zx-usage .zx-track {
+    width: 20px;
+  }
+
+  .dropzone {
+    & .dz-count,
+    & .zx-usage p {
+      font-size: 11px;
+    }
+  }
+}
