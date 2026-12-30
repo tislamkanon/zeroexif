@@ -1,6 +1,9 @@
 .pricing .plans{display:grid;gap:1rem;margin:1.5rem 0 1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
 .pricing h2{margin-top:1.5rem}
 .ico{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico-fill{width:1.2em;height:1.2em;fill:currentColor;stroke:none}
+/* hidden until prices are ready, space is kept so nothing jumps */
+.zx-wait .pricing :is(.trust,.plan .tag,.plan .prices,.plan ul,.plan .buy){visibility:hidden}
 .trust{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;margin:1.25rem 0 0;padding:0}
 .trust li{display:flex;align-items:center;gap:.5rem;padding:.5rem .9rem;border:1px solid var(--border);border-radius:99px;font-size:.875rem;font-weight:600}
 .plan{display:flex;flex-direction:column;gap:.75rem;padding:1.25rem;border:1px solid var(--border);border-radius:.9rem}
@@ -42,5 +45,5 @@
 .redeem [role=status]:empty{display:none}
 .redeem .ok{color:var(--green)}
 .redeem .bad{color:var(--destructive-bg)}
-.pricing h2 .ico{margin-right:.5rem;vertical-align:- middle}
+.pricing h2[data-icon]{display:flex;align-items:center;gap:.5rem}
 @media (min-width:1024px){.trust{flex-wrap:wrap;justify-content:flex-start}}

@@ -86,21 +86,50 @@ const price = (value, unit) => ({ price: value, unit });
 setup(document.querySelector('[data-plan="dash"]'), { id: "dash", name: "Dash", prices: [price(2.99, "for 48 hours")] });
 setup(document.querySelector('[data-plan="pro"]'), { id: "pro", name: "Pro", prices: [price(5.99, "per month"), price(49, "per year")] });
 
-async function load() {
-  const res = await fetch(`${URL_}?key=${API_KEY}`);
-  if (!res.ok) return; // nothing saved yet
-  for (const plan of obj((await res.json()).fields).plans || []) {
+function apply(plans) {
+  for (const plan of plans) {
     const card = document.querySelector(`[data-plan="${CSS.escape(plan.id)}"]`);
     if (!card || !plan.prices?.length) continue;
     card.querySelector("h2").textContent = plan.name;
     card.querySelector(".tag").textContent = plan.tagline;
-    card.querySelector("ul").replaceChildren(...(plan.features || []).map((f) => el("li", f)));
+    card.querySelector("ul").replaceChildren(...(plan.features || []).map((f, n) => {
+      const li = el("li", f);
+      if (ICON_NAMES.includes(plan.icons?.[n])) li.dataset.icon = plan.icons[n]; // chosen in the admin
+      return li;
+    }));
     setup(card, plan);
   }
   decorate();
 }
-// Icons for features, the trust strip, plan names and the compare table
-const ICONS = {
+
+// The last saved prices are kept in this browser, so the page fills in at once
+const CACHE = "zx-pricing";
+const ready = () => document.documentElement.classList.remove("zx-wait");
+
+async function load(shown) {
+  const res = await fetch(`${URL_}?key=${API_KEY}`);
+  if (!res.ok) return; // nothing saved yet
+  const plans = obj((await res.json()).fields).plans || [];
+  const fresh = JSON.stringify(plans);
+  if (fresh === shown) return; // no change, so no redraw and no flicker
+  apply(plans);
+  try { localStorage.setItem(CACHE, fresh); } catch { /* storage blocked */ }
+}
+
+function start() {
+  let shown = "";
+  try {
+    shown = localStorage.getItem(CACHE) || "";
+    if (shown) apply(JSON.parse(shown));
+  } catch { shown = ""; }
+  decorate();
+  if (shown) ready();
+  load(shown).catch(console.error).finally(ready);
+}
+// Icons for features, the trust strip, plan names and the compare table.
+// The admin pricing tab offers the same set: keep admin/js/pricing.js in step.
+// Line icons drawn on a 24px grid. "report" is the PDF icon (Phosphor, MIT).
+const LINES = {
   files: "M14 3H6v18h12V7zM14 3v4h4",
   stack: "M12 3 3 8l9 5 9-5zM3 13l9 5 9-5",
   size: "M4 7c0-5 16-5 16 0s-16 5-16 0v10c0 5 16 5 16 0V7",
@@ -109,22 +138,25 @@ const ICONS = {
   cross: "M6 6l12 12M18 6 6 18",
   device: "M4 5h16v11H4zM2 20h20",
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
-  report: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
   noads: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M6 6l12 12",
   star: "M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.700 6.700 19.600l1.100-6L3.400 9.400l6-.8z",
   cancel: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 9l6 6M15 9l-6 6",
   table: "M3 5h18v14H3zM3 10h18M9 5v14",
   bolt: "M13 2 4 14h7l-1 8 9-12h-7z",
+  nocard: "M3 5h18v14H3zM3 10h18M7 15h3M4 3l16 18",
 };
+const PDF = '<path d="M224,152a8,8,0,0,1-8,8H192v16h16a8,8,0,0,1,0,16H192v16a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152ZM92,172a28,28,0,0,1-28,28H56v8a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8H64A28,28,0,0,1,92,172Zm-16,0a12,12,0,0,0-12-12H56v24h8A12,12,0,0,0,76,172Zm88,8a36,36,0,0,1-36,36H112a8,8,0,0,1-8-8V152a8,8,0,0,1,8-8h16A36,36,0,0,1,164,180Zm-16,0a20,20,0,0,0-20-20h-8v40h8A20,20,0,0,0,148,180ZM40,112V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88v24a8,8,0,0,1-16,0V96H152a8,8,0,0,1-8-8V40H56v72a8,8,0,0,1-16,0ZM160,80h28.69L160,51.31Z"/>';
+const ICON_NAMES = [...Object.keys(LINES), "report"];
 const icon = (name) => {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  s.setAttribute("viewBox", "0 0 24 24");
+  const pdf = name === "report";
+  s.setAttribute("viewBox", pdf ? "0 0 256 256" : "0 0 24 24");
   s.setAttribute("aria-hidden", "true");
-  s.setAttribute("class", "ico");
-  s.innerHTML = `<path d="${ICONS[name]}"/>`;
+  s.setAttribute("class", pdf ? "ico ico-fill" : "ico");
+  s.innerHTML = pdf ? PDF : `<path d="${LINES[name] || LINES.check}"/>`; // fixed markup from the lists above
   return s;
 };
-const pick = (t) => [[/report/i, "report"], [/cancel/i, "cancel"], [/no ads/i, "noads"], [/tool/i, "star"], [/per batch.*MB|MB/i, "size"], [/batch/i, "stack"],
+const pick = (t) => [[/payment|credit card/i, "nocard"], [/report/i, "report"], [/cancel/i, "cancel"], [/no ads/i, "noads"], [/tool/i, "star"], [/per batch.*MB|MB/i, "size"], [/batch/i, "stack"],
   [/unlimited/i, "bolt"], [/device|stay/i, "device"], [/hidden/i, "eye"], [/files/i, "files"]].find(([r]) => r.test(t))?.[1] || "check";
 
 function decorate() {
@@ -148,5 +180,4 @@ function decorate() {
     td.classList.add(t === "No" ? "off" : "on");
   });
 }
-decorate();
-load().catch(console.error);
+start();

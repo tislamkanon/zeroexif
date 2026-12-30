@@ -23,6 +23,9 @@
 
   <script>
     (function () {
+      var root = document.documentElement;
+      root.classList.add("zx-wait");
+      setTimeout(function () { root.classList.remove("zx-wait"); }, 2000); // never stay blank
       try {
         var t = localStorage.getItem("theme");
         if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
@@ -32,6 +35,10 @@
   </script>
 
   <link rel="preload" href="/assets/fonts/nunito-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="modulepreload" href="/assets/js/pricing.js">
+  <link rel="modulepreload" href="/assets/js/blog-config.js">
 
   <link rel="stylesheet" href="/assets/css/styles.css">
   <link rel="stylesheet" href="/assets/css/how-it-works.css">
@@ -76,9 +83,10 @@
             <li data-icon="lock">Your files are never uploaded or stored by this website</li>
             <li data-icon="report">Dash and Pro include a PDF cleaning report</li>
             <li data-icon="cancel">Get any plan and cancel Pro anytime</li>
+            <li data-icon="nocard">No credit card needed for the free plan or account</li>
           </ul>
           <div class="plans">
-<article class="plan" data-plan="zero"><h2 class="type-fluid type-h2">Zero</h2><p class="tag muted">For everyday cleaning</p><div class="prices"><p class="price"><strong>$0</strong> <span class="muted">free</span></p></div><ul><li>10 files every 24 hours</li><li>Up to 10 files per batch</li><li>100 MB per file, 500 MB per batch</li><li>See hidden details before cleaning</li><li>Before and after check</li><li>Files stay on your device</li></ul><a class="btn btn-outline-strong buy" href="/">Start cleaning</a></article><article class="plan" data-plan="dash"><h2 class="type-fluid type-h2">Dash</h2><p class="tag muted">For a one-off pile of files</p><div class="prices"><p class="price"><strong>$2.99</strong> <span class="muted">for 48 hours</span></p></div><ul><li>Unlimited files</li><li>Up to 50 files per batch</li><li>100 MB per file, 500 MB per batch</li><li>Everything in Zero</li><li>No ads</li><li>Downloadable cleaning report (PDF)</li><li>Exclusive tools as they launch</li></ul><button type="button" class="btn btn-default buy" disabled>Loading</button></article><article class="plan" data-plan="pro"><h2 class="type-fluid type-h2">Pro</h2><p class="tag muted">For regular use</p><div class="cycle" role="group" aria-label="Billing period"><button type="button" data-cycle="0" aria-pressed="true">Monthly</button><button type="button" data-cycle="1" aria-pressed="false">Yearly</button></div><div class="prices"><p class="price"><strong>$5.99</strong> <span class="muted">per month</span></p></div><ul><li>Unlimited files</li><li>Up to 50 files per batch</li><li>100 MB per file, 500 MB per batch</li><li>Everything in Zero</li><li>No ads</li><li>Downloadable cleaning report (PDF)</li><li>Exclusive tools as they launch</li></ul><button type="button" class="btn btn-default buy" disabled>Loading</button></article>
+<article class="plan" data-plan="zero"><h2 class="type-fluid type-h2">Zero</h2><p class="tag muted">For everyday cleaning</p><div class="prices"><p class="price"><strong>$0</strong> <span class="muted">free</span></p></div><ul><li>10 files every 24 hours</li><li>Up to 10 files per batch</li><li>100 MB per file, 500 MB per batch</li><li>See hidden details before cleaning</li><li>Before and after check</li><li>Files stay on your device</li><li data-icon="nocard">No payment method required</li></ul><a class="btn btn-outline-strong buy" href="/">Start cleaning</a></article><article class="plan" data-plan="dash"><h2 class="type-fluid type-h2">Dash</h2><p class="tag muted">For a one-off pile of files</p><div class="prices"><p class="price"><strong>$2.99</strong> <span class="muted">for 48 hours</span></p></div><ul><li>Unlimited files</li><li>Up to 50 files per batch</li><li>100 MB per file, 500 MB per batch</li><li>Everything in Zero</li><li>No ads</li><li>Downloadable cleaning report (PDF)</li><li>Exclusive tools as they launch</li></ul><button type="button" class="btn btn-default buy" disabled>Coming soon</button></article><article class="plan" data-plan="pro"><h2 class="type-fluid type-h2">Pro</h2><p class="tag muted">For regular use</p><div class="cycle" role="group" aria-label="Billing period"><button type="button" data-cycle="0" aria-pressed="true">Monthly</button><button type="button" data-cycle="1" aria-pressed="false">Yearly</button></div><div class="prices"><p class="price"><strong>$5.99</strong> <span class="muted">per month</span></p></div><ul><li>Unlimited files</li><li>Up to 50 files per batch</li><li>100 MB per file, 500 MB per batch</li><li>Everything in Zero</li><li>No ads</li><li>Downloadable cleaning report (PDF)</li><li>Exclusive tools as they launch</li></ul><button type="button" class="btn btn-default buy" disabled>Coming soon</button></article>
           </div>
           <p class="type-fluid type-body">No card, or your payment method is not supported? Buy a prepaid code for Dash or Pro from an authorised shop or reseller, then redeem it below. See our <a href="/refund#codes">code rules</a>.</p>
           <div id="redeem" class="redeem">
@@ -171,9 +179,9 @@
       });
     })();
   </script>
+  <script type="module" src="/assets/js/pricing.js"></script>
   <script type="module" src="/assets/js/auth-ui.js"></script>
   <script type="module" src="/assets/js/alerts.js"></script>
-  <script type="module" src="/assets/js/pricing.js"></script>
   <script type="module" src="/assets/js/redeem.js"></script>
 </body>
 </html>

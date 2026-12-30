@@ -16,3 +16,12 @@
 .pr-table{overflow-x:auto;padding:8px 0}
 .pr-table table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
 .pr-table th,.pr-table td{padding:10px 8px;border-bottom:1px solid var(--border-color)}
+.pr-label{display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.pr-feat{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.pr-feat input{flex:1;min-width:0}
+.pr-feat summary,.pr-feat>button,.pr-pick div button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-tertiary);color:var(--text-primary);font-size:12px;cursor:pointer;list-style:none}
+.pr-feat summary::-webkit-details-marker{display:none}
+.pr-feat svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pr-feat svg.is-fill{fill:currentColor;stroke:none}
+.pr-pick{position:relative}
+.pr-pick div{position:absolute;z-index:20;top:46px;left:0;display:grid;grid-template-columns:repeat(5,40px);gap:6px;padding:10px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.25)}
