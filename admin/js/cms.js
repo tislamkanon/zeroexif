@@ -1027,7 +1027,7 @@ async function editPost(id) {
 function getPostData() {
   const title = document.getElementById('post-title').value.trim();
   const excerpt = document.getElementById('post-excerpt').value.trim();
-  const content = document.getElementById('post-content').innerHTML;
+  const content = window.zxImages.pack(document.getElementById('post-content').innerHTML);
   const readTime = document.getElementById('post-read-time').value;
   const publishDate = document.getElementById('post-date').value;
   const author = document.getElementById('post-author').value.trim();

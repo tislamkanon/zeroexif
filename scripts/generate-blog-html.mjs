@@ -16,6 +16,7 @@
 import { readFile, writeFile, mkdir, readdir, unlink } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { localImages } from "./blog-images.mjs";
 
 const SITE = "https://zeroexif.com";
 const GSC_SITE = process.env.GSC_SITE || "sc-domain:zeroexif.com"; // or "https://zeroexif.com/" for a URL-prefix property
@@ -165,6 +166,7 @@ const sanitizeHtml = (await import("sanitize-html")).default;
 
 // ---- load published posts --------------------------------------------------
 let docs;
+let readUpload = async () => null; // editor uploads, read from Firestore
 if (process.env.BLOG_FIXTURE) {
   docs = await readJson(process.env.BLOG_FIXTURE, []); // offline testing: a JSON array of posts
 } else {
@@ -173,6 +175,7 @@ if (process.env.BLOG_FIXTURE) {
   initializeApp({ credential: cert(await serviceAccount()) });
   const snap = await getFirestore().collection("blog_posts").where("published", "==", true).get();
   docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  readUpload = async (id) => (await getFirestore().collection("blog_images").doc(id).get()).data()?.data;
 }
 
 const manifest = await readJson(MANIFEST, {}); // { [postId]: { slug, hash, rel, tpl, modified } }
@@ -198,6 +201,24 @@ for (const p of posts) {
   used.add(s);
   p.slug = s;
 }
+
+// Every image is saved into the site before any page is built
+const images = await localImages(posts, readUpload);
+
+// src, sizes and a blurred preview behind the image, so no empty box shows while it loads
+function imgAttrs(src, sizes) {
+  const i = images.get(src);
+  if (!i) return `src="${esc(src)}"`;
+  return `src="${src}" srcset="${i.small} 600w, ${src} ${i.width}w" sizes="${sizes}" style="background:url(${i.blur}) center/cover no-repeat"`;
+}
+const CARD_SIZES = "(max-width: 700px) 100vw, 400px";
+const HERO_SIZES = "(max-width: 800px) 100vw, 760px";
+const bodyImages = (html) => html.replace(/<img ([^>]*?)src="([^"]+)"([^>]*?)\s*\/?>/g, (m, a, src, b) => {
+  const i = images.get(src);
+  if (!i) return m;
+  const rest = `${a}${b}`.replace(/\s(?:width|height)="[^"]*"/g, "");
+  return `<img ${imgAttrs(src, HERO_SIZES)} width="${i.width}" height="${i.height}" ${rest.trim()}>`;
+});
 
 // ---- page building blocks --------------------------------------------------
 // The header, side nav, bottom nav and scripts are copied from public/how-it-works.html
@@ -415,7 +436,7 @@ const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M
 const meta = (p, short = false) => `<span class="mi-item">${svg(ICON.cal, "mi", 1.75)}<time datetime="${iso(p.publish_date)}">${short ? dateShort(p.publish_date) : date(p.publish_date)}</time></span><span class="mi-item">${svg(ICON.clock, "mi", 1.75)}${esc(short ? String(p.read_time || "1 min read").replace(/\s*read$/i, "") : p.read_time || "1 min read")}</span><span class="mi-item" title="Views">${svg(ICON.eye, "mi", 1.75)}<span class="sr-only">Views: </span><span data-views="${esc(p.id)}">${compact(Number(p.views) || 0)}</span></span>`;
 const picture = (p, hero) => {
   const src = safeUrl(p.featured_image);
-  return src ? `<img class="${hero ? "post-hero" : "post-card-img"}" src="${esc(src)}" alt="${esc(p.title)}" ${hero ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'}>` : "";
+  return src ? `<img class="${hero ? "post-hero" : "post-card-img"}" ${imgAttrs(src, hero ? HERO_SIZES : CARD_SIZES)} width="1200" height="630" alt="${esc(p.title)}" ${hero ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'}>` : "";
 };
 const card = (p) => `<li><a class="post-card" href="/blog/${p.slug}">${picture(p)}<div class="post-card-body"><h3 class="post-card-title">${esc(p.title)}</h3><p class="meta-line">${meta(p, true)}</p></div></a></li>`;
 
@@ -438,11 +459,12 @@ function renderPost(p, { related, modified }) {
   return page({
     title: `${p.title} | ZeroExif`, description, path, image: safeUrl(p.featured_image), imageAlt: p.title, type: "article",
     extra: [
+      images.has(p.featured_image) && `<link rel="preload" as="image" href="${p.featured_image}" imagesrcset="${images.get(p.featured_image).small} 600w, ${p.featured_image} ${images.get(p.featured_image).width}w" imagesizes="${HERO_SIZES}" fetchpriority="high">`,
       `<meta name="author" content="${esc(author)}">`,
       `<meta property="article:published_time" content="${iso(p.publish_date)}">`,
       `<meta property="article:modified_time" content="${iso(modified)}">`,
       ...tags.map((t) => `<meta property="article:tag" content="${esc(t)}">`),
-    ].join("\n  "),
+    ].filter(Boolean).join("\n  "),
     schema: [
       {
         "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description, url,
@@ -466,7 +488,7 @@ function renderPost(p, { related, modified }) {
             </header>
             ${picture(p, true)}
             ${toc.length > 2 ? `<nav class="toc" aria-label="Contents"><strong>In this article</strong><ul>${toc.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join("")}</ul></nav>` : ""}
-            <div class="post-body">${out}</div>
+            <div class="post-body">${bodyImages(out)}</div>
             ${tags.length ? `<ul class="tag-list">${tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
             <div class="post-share"><span class="post-share-label">Share</span>${links.map(([n, d, h]) => `<a class="post-share-btn" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="Share on ${n}" title="Share on ${n}">${brand(d)}</a>`).join("")}</div>
             <div class="post-cta"><p>See what your own files reveal.</p><a href="/" class="btn btn-default type-fluid type-button">Open ZeroExif</a></div>
@@ -481,7 +503,7 @@ const pageHref = (n) => (n === 1 ? "/blog" : `/blog/page/${n}`);
 // Same markup that /assets/js/blog-index.js builds for search results
 const indexCard = (p, first) => {
   const src = safeUrl(p.featured_image);
-  const img = src ? `<img class="post-card-img" src="${esc(src)}" alt="${esc(p.title)}" width="1200" height="630" ${first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'}>` : "";
+  const img = src ? `<img class="post-card-img" ${imgAttrs(src, CARD_SIZES)} alt="${esc(p.title)}" width="1200" height="630" ${first ? 'loading="eager" fetchpriority="high"' : 'loading="eager" decoding="async"'}>` : "";
   const ex = trunc(p.excerpt, 200);
   return `<li><a class="post-card" href="/blog/${p.slug}">${img}<div class="post-card-body"><h2 class="post-card-title">${esc(p.title)}</h2>${ex ? `<p class="post-card-excerpt">${esc(ex)}</p>` : ""}<p class="meta-line">${meta(p, true)}</p></div></a></li>`;
 };
@@ -540,7 +562,7 @@ function fillIndex(tpl, list, cur, total, count) {
 }
 
 // Changing the template or this file's markup regenerates every page, but does not resubmit them.
-const TEMPLATE_ID = sha([page, renderPost, card, meta, picture, chrome, prepare].map(String).join() + HEADER + PAGE_JS);
+const TEMPLATE_ID = sha([page, renderPost, card, meta, picture, chrome, prepare, imgAttrs, bodyImages].map(String).join() + HEADER + PAGE_JS);
 
 // ---- generate: only new or changed posts are written -------------------------
 await mkdir(OUT, { recursive: true });
@@ -592,7 +614,7 @@ for (const f of await readdir(OUT)) {
 
 // posts.json feeds the hand-edited public/blog-index.html (search, post count, pages of 6)
 const listing = posts.map((p) => ({
-  id: p.id, slug: p.slug, title: p.title, excerpt: trunc(p.excerpt, 200), image: safeUrl(p.featured_image),
+  id: p.id, slug: p.slug, title: p.title, excerpt: trunc(p.excerpt, 200), image: images.get(p.featured_image)?.small || safeUrl(p.featured_image),
   date: ms(p.publish_date), read: String(p.read_time || "1 min read"),
   tags: (Array.isArray(p.tags) ? p.tags : []).map(String), text: plainText(p.content).slice(0, 400),
   views: Number(p.views) || 0,
