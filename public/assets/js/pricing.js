@@ -34,15 +34,23 @@ async function testBuy(type, days, button) {
   } catch (e) { console.error(e); button.textContent = "Could not activate"; }
 }
 
+function toCode() {
+  const input = document.getElementById("redeem-code");
+  input.scrollIntoView({ behavior: "smooth", block: "center" });
+  input.focus({ preventScroll: true });
+}
+// The buttons written in pricing.html, before saved prices load
+document.querySelectorAll("button.buy").forEach((b) => (b.onclick = toCode));
+
 function buyButton(plan, i, url) {
   const ok = /^https:\/\//.test(url || "");
   const live = ok || TEST_CHECKOUT;
-  const buy = el(ok ? "a" : "button", live ? `Get ${plan.name}` : "Coming soon", "btn btn-default buy");
+  const buy = el(ok ? "a" : "button", `Get ${plan.name}`, "btn btn-default buy");
   if (ok) { buy.href = url; return buy; }
   buy.type = "button";
-  buy.disabled = !live;
   const [type, days] = plan.id === "dash" ? ["pass", 2] : i ? ["annual", 365] : ["monthly", 30];
-  buy.onclick = () => testBuy(type, days, buy);
+  // Until a checkout link is saved in the admin, the button opens the code box
+  buy.onclick = live ? () => testBuy(type, days, buy) : toCode;
   return buy;
 }
 

@@ -417,8 +417,8 @@ function openBilling() {
   const row = (k, v) => [h("dt", { class: "type-fluid type-inspect muted" }, k), h("dd", { class: "type-fluid type-inspect w-500" }, v)];
   showDialog("Billing",
     h("div", { class: "dialog-body" },
-      h("dl", { class: "kv" }, ...row("Plan", plan), ...row("Payment method", "None"), ...row("Invoices", "None yet")),
-      h("p", { class: "type-fluid type-inspect muted" }, "Paid plans are not available yet.")),
+      h("dl", { class: "kv" }, ...row("Plan", plan), ...row("Payment method", "None"), ...row("Invoices", "None")),
+      h("p", { class: "type-fluid type-inspect muted" }, "For billing questions or to cancel, contact us from the Contact page.")),
   );
 }
 

@@ -23,88 +23,27 @@
 </head>
 <body>
   <div class="login-container">
-    <!-- Left Side - 60% Info/Branding -->
+    <!-- Left: brand panel (hidden on phones) -->
     <div class="login-left">
-      <div class="login-left-bg">
-        <div class="gradient-blob blob-1"></div>
-        <div class="gradient-blob blob-2"></div>
-        <div class="gradient-blob blob-3"></div>
-        <div class="grid-overlay"></div>
+      <div class="brand-logo" role="img" aria-label="ZeroExif"></div>
+
+      <div class="hero">
+        <h1>The control room <span>for ZeroExif.</span></h1>
+        <p>Articles, users, support and pricing in one place.</p>
       </div>
-      
-      <div class="login-left-content">
-        <div class="brand-pill">
-          <span class="pill-dot"></span>
-          <span>ZeroExif Admin Portal</span>
-        </div>
-        
-        <h1 class="hero-heading">
-          Your Content<br>
-          <span class="gradient-text">Command Center</span>
-        </h1>
-        
-        <p class="hero-subtitle">
-          Manage the blog, users, support and pricing to keep ZeroExif running smoothly.
-        </p>
-        
-        <div class="feature-grid">
-          <div class="feature-item">
-            <div class="feature-icon blue">
-              <i class="fas fa-pen-fancy"></i>
-            </div>
-            <div class="feature-text">
-              <h4>Rich Editor</h4>
-              <p>Powerful formatting tools</p>
-            </div>
-          </div>
-          
-          <div class="feature-item">
-            <div class="feature-icon green">
-              <i class="fas fa-calendar-check"></i>
-            </div>
-            <div class="feature-text">
-              <h4>Content Calendar</h4>
-              <p>Plan & schedule posts</p>
-            </div>
-          </div>
-          
-          <div class="feature-item">
-            <div class="feature-icon purple">
-              <i class="fas fa-bolt"></i>
-            </div>
-            <div class="feature-text">
-              <h4>Quick Publish</h4>
-              <p>One-click deployment</p>
-            </div>
-          </div>
-          
-          <div class="feature-item">
-            <div class="feature-icon orange">
-              <i class="fas fa-moon"></i>
-            </div>
-            <div class="feature-text">
-              <h4>Dark Mode</h4>
-              <p>Easy on the eyes</p>
-            </div>
-          </div>
-        </div>
-      </div>
+
+      <div class="stage" aria-hidden="true"><div class="float"><div class="brand-mark"></div></div></div>
     </div>
-    
+
     <!-- Right Side - 40% Login Form -->
     <div class="login-right">
       <div class="login-form-container">
-        <!-- Logo -->
-        <div class="form-logo">
-          <a href="index.html">
-            <img src="/images/zeroexif-logo-black.svg" alt="ZeroExif" class="logo-img">
-          </a>
-        </div>
-        
+        <div class="brand-logo form-logo" role="img" aria-label="ZeroExif"></div>
+
         <!-- Header -->
         <div class="form-header">
-          <h2>Log in</h2>
-          <p>Sign in to continue to your dashboard</p>
+          <h2>Welcome back</h2>
+          <p>Log in to the ZeroExif admin panel.</p>
         </div>
         
         <!-- Login Form -->
@@ -134,7 +73,7 @@
                 required
                 autocomplete="current-password"
               >
-              <button type="button" class="password-toggle" onclick="togglePassword()">
+              <button type="button" class="password-toggle" aria-label="Show or hide password" onclick="togglePassword()">
                 <i class="fas fa-eye" id="password-toggle-icon"></i>
               </button>
             </div>
@@ -150,19 +89,21 @@
           </div>
           
           <!-- Error Message -->
-          <div class="error-alert" id="error-message">
+          <div class="error-alert" id="error-message" role="alert">
             <i class="fas fa-exclamation-circle"></i>
             <span id="error-text">Invalid email or password</span>
           </div>
           
           <button type="submit" class="submit-btn" id="login-btn">
-            <span class="btn-content">Login</span>
+            <span class="btn-content">Log in</span>
             <span class="btn-loader">
               <i class="fas fa-circle-notch fa-spin"></i>
             </span>
           </button>
         </form>
         
+        <div class="separator"></div>
+
         <!-- Security Badge -->
         <div class="security-badge">
           <i class="fas fa-shield-alt"></i>
